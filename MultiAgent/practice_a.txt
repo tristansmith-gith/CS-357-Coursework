@@ -1,0 +1,59 @@
+=== SINGLE CALL (1 model call) ===
+Here's a draft character concept:
+
+**Name:** Ariana "The Weaver" Thompson
+
+**Appearance:** Ariana is a poised and collected individual in her mid-30s, with an air of confidence that commands attention. She has long, curly brown hair and piercing green eyes that seem to bore into those she meets. Her style is understated yet elegant, often dressing in tailored business attire that exudes an aura of authority.
+
+**Personality:** Ariana is a master manipulator, using her intelligence, wit, and charisma to control the narrative and shape public opinion. She is a chameleon-like individual, able to seamlessly adapt to different social situations and personas to achieve her goals. Despite her polished exterior, Ariana has a hidden vulnerable side, and those who know her well see glimpses of her true emotions beneath the surface.
+
+**Motivations:** Ariana's primary motivation is to maintain control over her community, using her influence to shape the narrative and protect her own interests. She is fiercely loyal to those she considers friends and will go to great lengths to support them, but her loyalty is conditional and often tested by her own self-interest.
+
+**Strengths:**
+
+* **Masterful communicator**: Ariana has a talent for framing information in a way that resonates with her audience, making her a skilled public speaker and influencer.
+* **Strategic thinker**: She has a keen understanding of how to use information to her advantage, often anticipating and countering potential threats or criticisms.
+* **Adaptable**: Ariana's ability to change her persona and adapt to different situations makes her a formidable opponent in both personal and professional settings.
+
+**Weaknesses:**
+
+* **Overreliance on information**: Ariana's reliance on information and her desire to control the narrative can sometimes lead her to manipulate facts to suit her agenda.
+* **Vulnerability to emotional manipulation**: Ariana's hidden vulnerable side makes her susceptible to emotional manipulation, which can be a weakness in her otherwise formidable control.
+
+**Major Conflict:** Ariana's greatest conflict is a charismatic young journalist, Maya, who begins to investigate Ariana's activities and expose her manipulation of information. Maya's tenacity and determination challenge Ariana's control, forcing her to confront her own vulnerabilities and reevaluate her methods. As the conflict escalates, Ariana must navigate the treacherous waters of her own reputation and the public's perception of her, all while maintaining her grip on the community she seeks to control.
+
+This character concept provides a foundation for a compelling
+
+=== Round 1 ===
+[Generator] Draft (first 200 chars): **Character Name:** Echo
+
+**Age:** Late 20s
+
+**Appearance:** Echo is lean and agile, with an androgynous appearance that allows them to blend in with their surroundings. Their eyes are an unsettling s...
+[Critic] Verdict: accept
+
+=== LOOP: accepted after 1 rounds (2 model calls) ===
+**Character Name:** Echo
+
+**Age:** Late 20s
+
+**Appearance:** Echo is lean and agile, with an androgynous appearance that allows them to blend in with their surroundings. Their eyes are an unsettling shade of pale blue, and their voice is low and even.
+
+**Personality:** Echo is a master manipulator, able to effortlessly charm and deceive those around them. They possess a dry, sarcastic wit that can be both captivating and unsettling. Despite their calculating nature, Echo has a deep empathy for the people they manipulate, making them a charismatic and relatable figurehead.
+
+**Motivations:** Echo's primary motivation is to maintain control over their community, which they achieve through the strategic dissemination of information. They are driven by a desire for stability and order, and will stop at nothing to preserve the status quo.
+
+**Strengths:**
+
+* **Master Information Broker:** Echo has an uncanny ability to gather and interpret information, often uncovering hidden secrets and exploiting vulnerabilities in their community.
+* **Chameleon-like:** Echo can effortlessly adopt different personas and tailor their message to suit their audience, making them a formidable orator and manipulator.
+* **Emotional Intelligence:** Echo's empathetic nature allows them to navigate complex social dynamics and forge strong connections with key players in their community.
+
+**Weaknesses:**
+
+* **Overreliance on Manipulation:** Echo's reliance on their charm and information-gathering abilities can make them overly reliant on these tactics, leading to stagnation and complacency.
+* **Vulnerability to Contradictory Information:** Echo's ability to interpret information can be compromised if they are confronted with contradictory evidence, forcing them to reevaluate their stance.
+
+**Major Conflict:** Echo's greatest conflict lies in maintaining the delicate balance of information within their community. As they continue to manipulate the narrative, they risk being confronted by individuals who possess contradictory evidence or have grown suspicious of their actions. The most significant challenge Echo faces is being exposed by someone who can verify their claims and reveal the truth about their community's inner workings.
+
+This character concept sets the stage for a complex web of intrigue and deception, where Echo's mastery of information is constantly tested by the whispers of doubt and the rise of potential adversaries.

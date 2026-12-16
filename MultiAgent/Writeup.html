@@ -1,0 +1,2301 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>Lab: Multi-Agent Patterns</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style><style>@import url('https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex-swap.min.css')</style></head><body><article id="3c685362-4b10-80fb-ad75-f572d2466113" class="page sans"><header><h1 class="page-title" dir="auto">Lab: Multi-Agent Patterns</h1><p class="page-description" dir="auto"></p><table class="properties"><tbody><tr class="property-row property-row-status"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/burst_gray.svg" style="width:14px;height:14px;display:block"/></span>Status</th><td><span class="status-value select-value-color-blue"><div class="status-dot status-dot-color-blue"></div>In progress</span></td></tr><tr class="property-row property-row-relation"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/gradebook_gray.svg" style="width:14px;height:14px;display:block"/></span>Class</th><td><a href="https://app.notion.com/p/Foundations-of-AI-345853624b108066ae23d97354f945ab?pvs=21" data-notion-page-id="34585362-4b10-8066-ae23-d97354f945ab" data-notion-space-id="9ba1fcc6-f7ae-4c12-8919-df53f95b8cb8"><img class="icon notion-static-icon" src="https://app.notion.com/icons/computer-chip_green.svg"/>Foundations of AI</a></td></tr><tr class="property-row property-row-date"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/calendar_gray.svg" style="width:14px;height:14px;display:block"/></span>Due</th><td><time datetime="2026-12-03T23:59">December 3, 2026 11:59 PM</time></td></tr><tr class="property-row property-row-number"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/gradebook_gray.svg" style="width:14px;height:14px;display:block"/></span>Points</th><td>100</td></tr><tr class="property-row property-row-formula"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/science_gray.svg" style="width:14px;height:14px;display:block"/></span>Receiving Grade</th><td><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/></td></tr><tr class="property-row property-row-formula"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/science_gray.svg" style="width:14px;height:14px;display:block"/></span>Receiving Grade (1)</th><td><input type="checkbox" class="checkbox checkbox-on" disabled="" checked=""/></td></tr><tr class="property-row property-row-checkbox"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/microscope_gray.svg" style="width:14px;height:14px;display:block"/></span>Is Exam</th><td><input type="checkbox" class="checkbox checkbox-off" disabled=""/></td></tr><tr class="property-row property-row-formula"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/formula_gray.svg" style="width:14px;height:14px;display:block"/></span>Earned Points</th><td>0</td></tr><tr class="property-row property-row-formula"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/formula_gray.svg" style="width:14px;height:14px;display:block"/></span>total points</th><td>0</td></tr><tr class="property-row property-row-rollup"><th><span class="icon property-icon"><img src="https://app.notion.com/icons/search_gray.svg" style="width:14px;height:14px;display:block"/></span>Term Filter</th><td>true</td></tr></tbody></table></header><div class="page-body"><figure id="42c85362-4b10-807a-b429-f0fee3809850" dir="ltr"><a href="https://www.billmongan.com/Ursinus-CS357-Fall2026/Assignments/MultiAgentDebate" class="bookmark source"><div class="bookmark-info"><div class="bookmark-text"><div class="bookmark-title">CS357: Foundations of Artificial Intelligence - Lab: Multi-Agent Patterns</div><div class="bookmark-description">Foundations of Artificial Intelligence</div></div><div class="bookmark-href">https://www.billmongan.com/Ursinus-CS357-Fall2026/Assignments/MultiAgentDebate</div></div></a></figure><p id="42b85362-4b10-8008-81f1-cf87ae2b10f2" class="" dir="auto">Ask a model for a docstring, and the first draft often looks fine until you read it against a checklist and notice that the usage example is missing. You could point that out and ask again. You could also ask three copies of the model and let them argue, or ask six times and keep what most of them agree on. Each of those spends extra model calls in the hope of a better answer. In this lab you finish and run all three, so that you can see what each one does before you decide whether your final project needs one.</p><p id="42b85362-4b10-806f-abaa-cd273233b614" class="" dir="auto">There are three Parts, one per pattern:</p><ul id="42b85362-4b10-806d-9ac0-cecbf6e6365c" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part A: Critique and Refine.</strong> A <strong>generator</strong> writes a draft. A <strong>critic</strong> checks it against a written rubric and says “accept” or “revise” with a list of issues. A loop passes the issues back until the critic accepts or the round budget runs out.</li></ul><ul id="42b85362-4b10-8072-8f1d-f16d375b1aa7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part B: Debate.</strong> Three agents answer a question alone, then each reads the others’ answers and answers again. You combine the final answers by majority vote and by a judge agent.</li></ul><ul id="42b85362-4b10-8069-b85c-f5c02ba93eab" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Part C: Consensus.</strong> One model answers the same question six times, the answers are grouped by meaning, and a synthesizer writes one answer from the groups.</li></ul><p id="42b85362-4b10-80a4-9a68-d0aec880bd10" class="" dir="auto">Each Part has two pieces.  <strong>Practice</strong> gives you most of the code (or ready presets). You write the core of each pattern from the <code># TODO</code>s, run it, change one setting, and record what changed.  <strong>Try It</strong> runs the same code once on a task you choose, beside a single model call, and asks for one sentence: did it help, and what did it cost in model calls? Your task can come from anywhere: another course, a club, a hobby, or your team’s <a href="https://www.billmongan.com/Ursinus-CS357-Fall2026/Projects/FinalProject">final project</a> if that is useful to you.</p><p id="42b85362-4b10-803c-be9e-e1edb5578cb3" class="" dir="auto">The optional <a href="https://www.billmongan.com/Ursinus-CS357-Fall2026/Tutorials/MultiAgentMeasurement">Measuring Multi-Agent Patterns</a> tutorial runs on the code you build here. It calibrates the critic and adds a rubric judge, a shootout, and a threshold sweep.</p><p id="42b85362-4b10-807d-a047-ebb6e805af3d" class="" dir="auto"><strong>Pair policy.</strong> You may do this lab in pairs: driver and navigator roles, a swap at least every 30 minutes, and a swap log. You each submit the same files, name each other in them, and earn the same grade. You may also work alone. If you do, skip the swap log and say so in your readme. See the course schedule for the assigned and due dates.</p><h1 id="42b85362-4b10-805d-b9a1-d79e141c254e" class="" dir="auto"><strong>Choose Your Path</strong></h1><p id="42b85362-4b10-802f-a12e-fdfb140ba10e" class="" dir="auto">I selected the <strong>Code</strong> Path.</p><h1 id="42b85362-4b10-8063-8212-de191e5dfb9b" class="" dir="auto"><strong>Before You Start</strong></h1><p id="42b85362-4b10-8036-9a4e-fb06347b2a25" class="" dir="auto">Ran:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js" integrity="sha512-AKaNmg8COK0zEbjTdMHJAPJ0z6VeNqvRvH4/d5M4sHJbQQUToMBtodq4HaV4fa+WV2UTfoperElm66c9/8cKmQ==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="42b85362-4b10-8056-9e13-f175c0ee4d52" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip installrequests
+python3 -c &quot;import requests; print(&#x27;requests ok&#x27;)&quot;
+curl http://localhost:11434/api/tags</code></pre><p id="42b85362-4b10-80da-ae91-c59220b08df9" class="" dir="auto">Terminal Output:</p><pre id="42b85362-4b10-8002-a997-d488317e9949" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Requirement already satisfied: requests in ./.venv/lib/python3.13/site-packages (2.34.2)
+Requirement already satisfied: charset_normalizer&lt;4,&gt;=2 in ./.venv/lib/python3.13/site-packages (from requests) (3.5.3)
+Requirement already satisfied: idna&lt;4,&gt;=2.5 in ./.venv/lib/python3.13/site-packages (from requests) (3.20)
+Requirement already satisfied: urllib3&lt;3,&gt;=1.26 in ./.venv/lib/python3.13/site-packages (from requests) (2.8.0)
+Requirement already satisfied: certifi&gt;=2023.5.7 in ./.venv/lib/python3.13/site-packages (from requests) (2026.11.20)
+requests ok
+{&quot;models&quot;:[{&quot;name&quot;:&quot;qwen2.5:3b&quot;,&quot;model&quot;:&quot;qwen2.5:3b&quot;,&quot;modified_at&quot;:&quot;2026-12-01T21:18:00.716785297-05:00&quot;,&quot;size&quot;:1929912432,&quot;digest&quot;:&quot;357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b&quot;,&quot;details&quot;:{&quot;parent_model&quot;:&quot;&quot;,&quot;format&quot;:&quot;gguf&quot;,&quot;family&quot;:&quot;qwen2&quot;,&quot;families&quot;:[&quot;qwen2&quot;],&quot;parameter_size&quot;:&quot;3.1B&quot;,&quot;quantization_level&quot;:&quot;Q4_K_M&quot;,&quot;context_length&quot;:32768,&quot;embedding_length&quot;:2048,&quot;runner&quot;:&quot;ggml&quot;},&quot;capabilities&quot;:[&quot;completion&quot;,&quot;tools&quot;]},{&quot;name&quot;:&quot;tev1:4b&quot;,&quot;model&quot;:&quot;tev1:4b&quot;,&quot;modified_at&quot;:&quot;2026-11-18T19:51:03.819142489-05:00&quot;,&quot;size&quot;:4361568327,&quot;digest&quot;:&quot;4d24c6f6d61a48d9b72902f4805c5f1da53010736b834b0372377fb4bb7e53d3&quot;,&quot;details&quot;:{&quot;parent_model&quot;:&quot;&quot;,&quot;format&quot;:&quot;safetensors&quot;,&quot;family&quot;:&quot;qwen3_5&quot;,&quot;families&quot;:[&quot;qwen3_5&quot;],&quot;parameter_size&quot;:&quot;4.2B&quot;,&quot;quantization_level&quot;:&quot;mxfp8&quot;,&quot;runner&quot;:&quot;mlx&quot;},&quot;capabilities&quot;:[&quot;decision&quot;]},{&quot;name&quot;:&quot;llama3.2:latest&quot;,&quot;model&quot;:&quot;llama3.2:latest&quot;,&quot;modified_at&quot;:&quot;2026-09-08T12:18:37.751857109-04:00&quot;,&quot;size&quot;:2019393189,&quot;digest&quot;:&quot;a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72&quot;,&quot;details&quot;:{&quot;parent_model&quot;:&quot;&quot;,&quot;format&quot;:&quot;gguf&quot;,&quot;family&quot;:&quot;llama&quot;,&quot;families&quot;:[&quot;llama&quot;],&quot;parameter_size&quot;:&quot;3.2B&quot;,&quot;quantization_level&quot;:&quot;Q4_K_M&quot;,&quot;context_length&quot;:131072,&quot;embedding_length&quot;:3072,&quot;runner&quot;:&quot;ggml&quot;},&quot;capabilities&quot;:[&quot;completion&quot;,&quot;tools&quot;]}]}%</code></pre><p id="42b85362-4b10-804c-98e6-f1ecb5ca652a" class="" dir="auto">Created a folder <code>MultiAgent</code> and created <code>config.json</code>:</p><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js" integrity="sha512-QXFMVAusM85vUYDaNgcYeU3rzSlc+bTV4JvkfJhjxSHlQEo+ig53BtnGkvFTiNJh8D+wv6uWAQ2vJaVmxe8d3w==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><pre id="42b85362-4b10-80f5-b0c0-e2d45a3bda1b" class="code code-wrap" data-notion-code-syntax="json"><code class="language-json" style="white-space:pre-wrap;word-break:break-all">{
+  &quot;model&quot;: &quot;llama3.2&quot;,
+  &quot;provider_url&quot;: &quot;http://localhost:11434/api/chat&quot;,
+  &quot;api_key&quot;: null,
+  &quot;generator_temp_first&quot;: 0.8,
+  &quot;generator_temp_revise&quot;: 0.3,
+  &quot;critic_temp&quot;: 0.0,
+  &quot;critic_seed&quot;: 42,
+  &quot;round_budget&quot;: 5,
+  &quot;rubric_file&quot;: &quot;rubric.json&quot;
+}
+</code></pre><h1 id="42b85362-4b10-80a4-9773-eb5ca750e45c" class="" dir="auto"><strong>Part A: Critique and Refine (30 points)</strong></h1><h2 id="42b85362-4b10-805f-bc25-d2a29d81511d" class="" dir="auto"><strong>Practice</strong></h2><h3 id="42c85362-4b10-8006-a1e8-cd7d2cea1346" class="" dir="auto">1. Create <code>rubric.json</code></h3><pre id="42c85362-4b10-80f5-b2c9-f92d1ebe1fc1" class="code code-wrap" data-notion-code-syntax="json"><code class="language-json" style="white-space:pre-wrap;word-break:break-all">{
+  &quot;task&quot;: &quot;function_docstring&quot;,
+  &quot;criteria&quot;: [
+    {&quot;id&quot;: &quot;C1&quot;, &quot;name&quot;: &quot;Purpose&quot;, &quot;descriptor&quot;: &quot;The docstring contains a one-sentence summary of what the function does, not how it does it.&quot;},
+    {&quot;id&quot;: &quot;C2&quot;, &quot;name&quot;: &quot;Parameters&quot;, &quot;descriptor&quot;: &quot;Every parameter is listed with its name, type, and a brief description.&quot;},
+    {&quot;id&quot;: &quot;C3&quot;, &quot;name&quot;: &quot;Return value&quot;, &quot;descriptor&quot;: &quot;The return value&#x27;s type and meaning are explicitly described. If the function returns None, this is stated.&quot;},
+    {&quot;id&quot;: &quot;C4&quot;, &quot;name&quot;: &quot;Example&quot;, &quot;descriptor&quot;: &quot;At least one usage example is provided in a doctest-compatible format (&gt;&gt;&gt; function_call()).&quot;}
+  ],
+  &quot;accept_threshold&quot;: &quot;All four criteria must be met for a verdict of &#x27;accept&#x27;.&quot;
+}
+</code></pre><h3 id="42c85362-4b10-80a7-a1f6-c7a468057c6e" class="" dir="auto">2. Write <code>critique_refine.py</code></h3><pre id="42c85362-4b10-808d-9a54-fa6443fe1d40" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">import requests
+import json
+import traceback
+
+def load_config(path=&quot;config.json&quot;):
+    with open(path) as f:
+        return json.load(f)
+
+def load_rubric(config):
+    with open(config[&quot;rubric_file&quot;]) as f:
+        return json.load(f)
+
+def generate_draft(task_description, previous_draft=None, critique=None, config=None):
+    &quot;&quot;&quot;
+    Generate a draft for the given task.
+    If previous_draft and critique are provided, this is a revision call.
+    &quot;&quot;&quot;
+    temperature = config[&quot;generator_temp_first&quot;] if previous_draft is None else config[&quot;generator_temp_revise&quot;]
+    if previous_draft is None:
+        user_message = f&quot;Generate a draft for the following task:\n\n{task_description}&quot;
+    else:
+        user_message = (
+            f&quot;Here is the task:\n\n{task_description}\n\n&quot;
+            f&quot;Here is your previous draft:\n\n{previous_draft}\n\n&quot;
+            f&quot;Here is the critique you must address:\n\n{json.dumps(critique, indent=2)}\n\n&quot;
+            f&quot;Please revise the draft to address every issue listed. Return only the revised draft, no commentary.&quot;
+        )
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message}]
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: temperature}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        return response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab3:generate_draft] {e}&quot;)
+        traceback.print_exc()
+        raise
+
+def critique_draft(draft, rubric, config):
+    &quot;&quot;&quot;
+    Ask the critic to evaluate the draft against the rubric.
+    Returns a dict: {&quot;verdict&quot;: &quot;accept&quot;|&quot;revise&quot;, &quot;issues&quot;: [...]}
+    On JSON parse failure, returns a &quot;revise&quot; verdict whose issue holds the raw output.
+    &quot;&quot;&quot;
+    criteria_text = &quot;\n&quot;.join(
+        f&quot;- {c[&#x27;id&#x27;]} ({c[&#x27;name&#x27;]}): {c[&#x27;descriptor&#x27;]}&quot;
+        for c in rubric[&quot;criteria&quot;]
+    )
+    system_prompt = (
+        &quot;You are a strict quality critic. Evaluate the draft against every criterion below. &quot;
+        &quot;Return ONLY valid JSON in this exact format, with no additional text:\n&quot;
+        &#x27;{&quot;verdict&quot;: &quot;accept&quot; or &quot;revise&quot;, &quot;issues&quot;: [&quot;issue 1&quot;, &quot;issue 2&quot;, ...]}\n\n&#x27;
+        &quot;Use &#x27;accept&#x27; only if ALL criteria are fully met. &quot;
+        &quot;Use &#x27;revise&#x27; if ANY criterion is not met. &quot;
+        &quot;List every unmet criterion as a separate issue string.\n\n&quot;
+        f&quot;CRITERIA:\n{criteria_text}\n\n&quot;
+        f&quot;ACCEPT THRESHOLD: {rubric[&#x27;accept_threshold&#x27;]}&quot;
+    )
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;DRAFT TO EVALUATE:\n\n{draft}&quot;}
+    ]
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: config[&quot;critic_temp&quot;], &quot;seed&quot;: config[&quot;critic_seed&quot;]}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        raw = response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab3:critique_draft:network] {e}&quot;)
+        traceback.print_exc()
+        raise
+    # Try to parse JSON; fail closed on malformed output
+    try:
+        # Strip markdown code fences if present
+        clean = raw.strip().removeprefix(&quot;```json&quot;).removeprefix(&quot;```&quot;).removesuffix(&quot;```&quot;).strip()
+        critique = json.loads(clean)
+        assert &quot;verdict&quot; in critique and &quot;issues&quot; in critique
+        return critique
+    except Exception as e:
+        print(f&quot;[lab3:critique_draft:json_parse] Malformed critic output, failing closed. Raw: {raw!r}&quot;)
+        return {&quot;verdict&quot;: &quot;revise&quot;, &quot;issues&quot;: [f&quot;[JSON parse failure] Raw output: {raw[:200]}&quot;]}
+
+def critique_refine_loop(task_description, config, rubric, critic=critique_draft):
+    &quot;&quot;&quot;
+    Run the generate/critique/refine loop.
+    critic is any function (draft, rubric, config) -&gt; {&quot;verdict&quot;, &quot;issues&quot;}.
+    Returns (final_draft, final_critique, rounds_used, termination_reason).
+    &quot;&quot;&quot;
+    draft = None
+    critique = None
+    for round_num in range(1, config[&quot;round_budget&quot;] + 1):
+        print(f&quot;\n=== Round {round_num} ===&quot;)
+        draft = generate_draft(task_description, previous_draft=draft, critique=critique, config=config)
+        print(f&quot;[Generator] Draft (first 200 chars): {draft[:200]}...&quot;)
+        critique = critic(draft, rubric, config)
+        print(f&quot;[Critic] Verdict: {critique[&#x27;verdict&#x27;]}&quot;)
+        if critique[&quot;issues&quot;]:
+            print(f&quot;[Critic] Issues: {critique[&#x27;issues&#x27;]}&quot;)
+        if critique[&quot;verdict&quot;] == &quot;accept&quot;:
+            return (draft, critique, round_num, &quot;accepted&quot;)
+    # Budget exhausted: return the last draft with the critique attached
+    final_output = f&quot;{draft}\n\n--- OUTSTANDING CRITIQUE (budget exhausted after {config[&#x27;round_budget&#x27;]} rounds) ---\n{json.dumps(critique, indent=2)}&quot;
+    return (final_output, critique, config[&quot;round_budget&quot;], &quot;budget_exhausted&quot;)
+</code></pre><h3 id="42c85362-4b10-807a-9533-e2227ba5522d" class="" dir="auto">3. Create <code>run_a.py</code></h3><pre id="42c85362-4b10-8058-9d87-c75e9647eccf" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all"># run_a.py: one single call, then the critique-and-refine loop, on the same task
+from critique_refine import load_config, load_rubric, generate_draft, critique_refine_loop
+
+TASK = &quot;Write a Python docstring for a function called `merge_sorted_lists` that takes two sorted lists of integers and returns a single sorted list.&quot;
+RUBRIC_FILE = &quot;rubric.json&quot;
+
+config = load_config()
+rubric = load_rubric({**config, &quot;rubric_file&quot;: RUBRIC_FILE})
+
+single = generate_draft(TASK, config=config)
+print(f&quot;=== SINGLE CALL (1 model call) ===\n{single}&quot;)
+
+draft, critique, rounds, reason = critique_refine_loop(TASK, config, rubric)
+print(f&quot;\n=== LOOP: {reason} after {rounds} rounds ({2 * rounds} model calls) ===\n{draft}&quot;)
+</code></pre><h3 id="42c85362-4b10-80a2-b185-d3c3b29ed46b" class="" dir="auto">4. Run it</h3><p id="42c85362-4b10-80e4-9303-d59eceba3223" class="" dir="auto">Ran:</p><pre id="42c85362-4b10-8062-aa85-cc0a0c4aa5aa" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_a.py | tee practice_a.txt</code></pre><p id="42c85362-4b10-80bf-9c1b-cde0e025bbcb" class="" dir="auto">Output:</p><pre id="42c85362-4b10-8078-bd0d-c0ecbbb43de0" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">tristansmith@Tristans-MacBook-Air MultiAgent % python3 run_a.py | tee practice_a.txt
+=== SINGLE CALL (1 model call) ===
+def merge_sorted_lists(list1, list2):
+    &quot;&quot;&quot;
+    Merges two sorted lists of integers into a single sorted list.
+
+    Args:
+        list1 (list): The first sorted list of integers.
+        list2 (list): The second sorted list of integers.
+
+    Returns:
+        list: A single sorted list containing all elements from both input lists.
+
+    Example:
+        &gt;&gt;&gt; merge_sorted_lists([1, 3, 5], [2, 4, 6])
+        [1, 2, 3, 4, 5, 6]
+    &quot;&quot;&quot;
+    result = []
+    i, j = 0, 0
+
+    # Merge smaller elements first
+    while i &lt; len(list1) and j &lt; len(list2):
+        if list1[i] &lt; list2[j]:
+            result.append(list1[i])
+            i += 1
+        else:
+            result.append(list2[j])
+            j += 1
+
+    # Append remaining elements, if any
+    result.extend(list1[i:])
+    result.extend(list2[j:])
+
+    return result
+
+=== Round 1 ===
+[Generator] Draft (first 200 chars): def merge_sorted_lists(list1, list2):
+    &quot;&quot;&quot;
+    Merge two sorted lists of integers into a single sorted list.
+
+    Args:
+        list1 (list): The first sorted list of integers.
+        list2 (list)...
+[Critic] Verdict: accept
+
+=== LOOP: accepted after 1 rounds (2 model calls) ===
+def merge_sorted_lists(list1, list2):
+    &quot;&quot;&quot;
+    Merge two sorted lists of integers into a single sorted list.
+
+    Args:
+        list1 (list): The first sorted list of integers.
+        list2 (list): The second sorted list of integers.
+
+    Returns:
+        list: A single sorted list containing all elements from both input lists.
+
+    Example:
+        &gt;&gt;&gt; merge_sorted_lists([1, 3, 5], [2, 4, 6])
+        [1, 2, 3, 4, 5, 6]
+    &quot;&quot;&quot;
+    # Function implementation goes here
+    pass
+tristansmith@Tristans-MacBook-Air MultiAgent % </code></pre><p id="42c85362-4b10-8052-9b96-eaed63330f0a" class="" dir="auto"><em>Looks right.</em></p><h3 id="42c85362-4b10-80aa-8504-e37c98c276e9" class="" dir="auto">5. Change One Setting</h3><p id="42c85362-4b10-8075-92bf-d9f4da17f807" class="" dir="auto">Changed <code>round_budget</code> from 5 to 1.</p><p id="42c85362-4b10-8016-8929-eebd31fb0cba" class="" dir="auto">Output:</p><pre id="42c85362-4b10-80cd-b07f-c9f1e3114319" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">tristansmith@Tristans-MacBook-Air MultiAgent % python3 run_a.py | tee practice_a.txt
+=== SINGLE CALL (1 model call) ===
+def merge_sorted_lists(list1, list2):
+    &quot;&quot;&quot;
+    Merges two sorted lists of integers into a single sorted list.
+
+    Args:
+        list1 (list): The first sorted list of integers.
+        list2 (list): The second sorted list of integers.
+
+    Returns:
+        list: A single sorted list of integers.
+
+    Raises:
+        TypeError: If either list1 or list2 is not a list.
+        ValueError: If the lists contain non-integer values.
+
+    Example:
+        &gt;&gt;&gt; merge_sorted_lists([1, 3, 5], [2, 4, 6])
+        [1, 2, 3, 4, 5, 6]
+    &quot;&quot;&quot;
+    # Function implementation goes here...
+
+=== Round 1 ===
+[Generator] Draft (first 200 chars): &quot;&quot;&quot;
+Merge two sorted lists into a single sorted list.
+
+Args:
+    list1 (list): The first sorted list of integers.
+    list2 (list): The second sorted list of integers.
+
+Returns:
+    list: A single sor...
+[Critic] Verdict: revise
+[Critic] Issues: [&#x27;C1: The docstring does not contain a one-sentence summary of what the function does.&#x27;, &#x27;C2: The parameter descriptions are not brief.&#x27;, &quot;C3: The return value&#x27;s type and meaning are not explicitly described.&quot;, &quot;C4: The example is provided in a doctest-compatible format but does not demonstrate the function&#x27;s behavior with non-integer inputs.&quot;]
+
+=== LOOP: budget_exhausted after 1 rounds (2 model calls) ===
+&quot;&quot;&quot;
+Merge two sorted lists into a single sorted list.
+
+Args:
+    list1 (list): The first sorted list of integers.
+    list2 (list): The second sorted list of integers.
+
+Returns:
+    list: A single sorted list containing all elements from both input lists.
+
+Raises:
+    TypeError: If either of the input lists is not a list of integers.
+
+Example:
+    &gt;&gt;&gt; merge_sorted_lists([1, 3, 5], [2, 4, 6])
+    [1, 2, 3, 4, 5, 6]
+&quot;&quot;&quot;
+
+--- OUTSTANDING CRITIQUE (budget exhausted after 1 rounds) ---
+{
+  &quot;verdict&quot;: &quot;revise&quot;,
+  &quot;issues&quot;: [
+    &quot;C1: The docstring does not contain a one-sentence summary of what the function does.&quot;,
+    &quot;C2: The parameter descriptions are not brief.&quot;,
+    &quot;C3: The return value&#x27;s type and meaning are not explicitly described.&quot;,
+    &quot;C4: The example is provided in a doctest-compatible format but does not demonstrate the function&#x27;s behavior with non-integer inputs.&quot;
+  ]
+}
+tristansmith@Tristans-MacBook-Air MultiAgent % </code></pre><h2 id="42b85362-4b10-80ba-9585-c68498ebadfd" class="" dir="auto"><strong>Try It</strong></h2><h3 id="42c85362-4b10-8015-8cbf-da163ab1204f" class="" dir="auto">1. Write <code>rubric_mytask.json</code></h3><p id="42c85362-4b10-80b0-ad52-ca8bd4d4a4e0" class="" dir="auto">Copy <code>rubric.json</code> to <code>rubric_mytask.json</code> and rewrite the four descriptors for your task. Keep the ids C1 to C4 and the <code>accept_threshold</code> line.</p><pre id="42c85362-4b10-80a0-8cd8-f6f4db909429" class="code code-wrap" data-notion-code-syntax="json"><code class="language-json" style="white-space:pre-wrap;word-break:break-all">
+{
+  &quot;task&quot;: &quot;fragmented_character_development&quot;,
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;C1&quot;,
+      &quot;name&quot;: &quot;Character depth&quot;,
+      &quot;descriptor&quot;: &quot;The character has a clearly developed personality, motivations, strengths, and weaknesses.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;C2&quot;,
+      &quot;name&quot;: &quot;Internal consistency&quot;,
+      &quot;descriptor&quot;: &quot;The character&#x27;s personality, motivations, history, and behaviors are logically consistent with one another.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;C3&quot;,
+      &quot;name&quot;: &quot;Relationships&quot;,
+      &quot;descriptor&quot;: &quot;The profile establishes meaningful relationships, interpersonal dynamics, or potential conflicts with other characters.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;C4&quot;,
+      &quot;name&quot;: &quot;Narrative potential&quot;,
+      &quot;descriptor&quot;: &quot;The character has interesting conflicts, goals, or unresolved questions that could support future storytelling.&quot;
+    }
+  ],
+  &quot;accept_threshold&quot;: &quot;All four criteria must be met for a verdict of &#x27;accept&#x27;.&quot;
+}</code></pre><h3 id="42c85362-4b10-8066-9e4c-e4f00d908fe5" class="" dir="auto">2. Write <code>run_a.py</code></h3><p id="42c85362-4b10-80b6-a971-c67e45b2cc42" class="" dir="auto">In <code>run_a.py</code>, set <code>TASK</code> to your task and <code>RUBRIC_FILE</code> to <code>&quot;rubric_mytask.json&quot;</code>.</p><pre id="42c85362-4b10-80b8-8e2c-fe5cff15b369" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all"># run_a.py: one single call, then the critique-and-refine loop, on the same task
+from critique_refine import load_config, load_rubric, generate_draft, critique_refine_loop
+
+TASK = &quot;&quot;&quot;
+Create a character who controls a community by manipulating information.
+
+Briefly describe their personality, motivations, strengths, weaknesses, and one major conflict.
+&quot;&quot;&quot;
+RUBRIC_FILE = &quot;rubric_mytask.json&quot;
+
+config = load_config()
+rubric = load_rubric({**config, &quot;rubric_file&quot;: RUBRIC_FILE})
+
+single = generate_draft(TASK, config=config)
+print(f&quot;=== SINGLE CALL (1 model call) ===\n{single}&quot;)
+
+draft, critique, rounds, reason = critique_refine_loop(TASK, config, rubric)
+print(f&quot;\n=== LOOP: {reason} after {rounds} rounds ({2 * rounds} model calls) ===\n{draft}&quot;)</code></pre><h3 id="42c85362-4b10-80c8-b05f-e5ad91fd1ce8" class="" dir="auto">3. Run it</h3><p id="42c85362-4b10-808d-af3e-fde05a888eec" class="" dir="auto">There was an issue with timeouts, so I restricted the number of tokens that get outputted by the generating function.</p><p id="42c85362-4b10-80bb-b5b6-d33022542b3c" class="" dir="auto">Ran:</p><pre id="42c85362-4b10-8022-8f60-cd574c40e210" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_a.py | tee tryit_a.txt</code></pre><p id="42c85362-4b10-8011-a39d-ee099eb77926" class="" dir="auto">Output:</p><pre id="42c85362-4b10-8091-b138-c42a47329417" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">=== SINGLE CALL (1 model call) ===
+**Character Name:** Aurora &quot;Rory&quot; Wynter
+
+**Personality:** Aurora is a charismatic and cunning individual who exudes confidence and authority. She is a master manipulator, able to effortlessly weave complex webs of deceit and persuasion to achieve her goals. Her charm and wit make her a compelling leader, capable of inspiring devotion in those around her. However, beneath her polished exterior lies a ruthless pragmatist, willing to do whatever it takes to maintain control.
+
+**Motivations:** Rory&#x27;s primary motivation is to maintain her grip on the community she has built. She is driven by a desire for power and a need to protect her influence at all costs. She is willing to go to great lengths to eliminate any threats to her authority, whether they be internal or external.
+
+**Strengths:**
+
+* **Master of Misinformation:** Rory is an expert in spreading false or misleading information, using her charisma and persuasive abilities to shape public opinion and control the narrative.
+* **Strategic Thinker:** She is a skilled tactician, always thinking several steps ahead of her opponents and adapting her plans accordingly.
+* **Charismatic Leader:** Rory has a natural ability to inspire loyalty and devotion in those around her, making it difficult for her opponents to find common ground or build a coalition against her.
+
+**Weaknesses:**
+
+* **Emotional Instability:** Rory&#x27;s ruthless pragmatism and willingness to do whatever it takes to maintain control often lead to emotional instability and mood swings.
+* **Vulnerability to Counter-Information:** If Rory&#x27;s opponents can successfully counter her misinformation with credible evidence, she can become increasingly paranoid and isolated.
+* **Over-Reliance on Manipulation:** Her reliance on manipulation and deception can lead to burnout and decreased effectiveness, as she exhausts her resources and alienates those around her.
+
+**Major Conflict:** Rory&#x27;s greatest conflict is the emergence of a rogue journalist, who begins to uncover the truth behind her community&#x27;s history and the secrets she has kept hidden. The journalist, fueled by a sense of justice and a desire to expose the truth, becomes a formidable opponent, threatening to upend Rory&#x27;s carefully constructed world and destroy her hold on the community.
+
+This conflict pits Rory&#x27;s mastery of manipulation against the journalist&#x27;s determination to uncover the truth, forcing her to confront the limits of her power and the consequences of her actions.
+
+=== Round 1 ===
+[Generator] Draft (first 200 chars): **Character Draft:**
+
+**Name:** Aurora &quot;Rory&quot; Wynter
+
+**Personality:** Aurora is a charismatic and calculating individual with a natural talent for manipulation. She possesses a silver tongue, able to...
+[Critic] Verdict: accept
+
+=== LOOP: accepted after 1 rounds (2 model calls) ===
+**Character Draft:**
+
+**Name:** Aurora &quot;Rory&quot; Wynter
+
+**Personality:** Aurora is a charismatic and calculating individual with a natural talent for manipulation. She possesses a silver tongue, able to seamlessly weave complex narratives and present information in a way that makes her arguments seem irrefutable. Her charisma is matched only by her insatiable curiosity, driving her to uncover and exploit the secrets that others keep hidden.
+
+**Motivations:** Rory&#x27;s primary motivation is to maintain control over her community, where she has a strong grip on the narrative and information flow. She sees herself as a guardian of truth, but her methods are often morally ambiguous, and her ultimate goal is to keep the status quo intact, even if it means compromising individual freedoms.
+
+**Strengths:**
+
+1. **Information manipulation:** Rory has a natural ability to gather, analyze, and distort information to suit her purposes.
+2. **Emotional intelligence:** She is skilled at reading people&#x27;s emotions and using them to her advantage.
+3. **Strategic thinking:** Rory is a master strategist, always planning several moves ahead of her opponents.
+
+**Weaknesses:**
+
+1. **Overconfidence:** Rory&#x27;s reliance on her own abilities can lead to complacency, causing her to underestimate her opponents.
+2. **Vulnerability to rumors and gossip:** Her own network of informants and rumor-mongers can sometimes turn on her, feeding false information that she can&#x27;t verify.
+3. **Emotional attachment:** Rory&#x27;s relationships with others are often shallow, as she prioritizes her own goals over personal connections.
+
+**Major Conflict:**
+
+Rory faces a major conflict when a young, investigative journalist begins to sniff out the truth about her community&#x27;s governance and the secrets she&#x27;s kept hidden. The journalist, named Maya, is determined to expose Rory&#x27;s manipulation and challenge her authority. As Maya gets closer to the truth, Rory must navigate the complex web of her own network to silence her before she can reveal the truth.
+
+This conflict puts Rory&#x27;s control over the narrative at risk, forcing her to confront the consequences of her actions and the true cost of her ambition.</code></pre><h3 id="42c85362-4b10-80f2-9509-e1bec0d4a606" class="" dir="auto">4. Compare</h3><p id="42c85362-4b10-80d2-9400-fcc87601ac08" class="" dir="auto">Read the two drafts against your own rubric and write one sentence in your readme: did the loop help, and what did it cost in model calls? The single call is one model call; the loop is two per round.</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80c0-913b-c3e30c2bbb40" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8029-b528-fe85283646c3" class="" dir="auto">The loop did help, as it allowed the agent to catch its own mistakes. When limiting the budget to only 1 iteration, the agent was unable to perfect its output.</p></div></aside><h1 id="42b85362-4b10-80b4-8105-f344c57ac311" class="" dir="auto"><strong>Part B: Debate (25 points)</strong></h1><h2 id="42c85362-4b10-806d-913b-d12f4f8f2ebe" class="" dir="auto">Practice</h2><h3 id="42c85362-4b10-80aa-aa7f-d68c6c34bf5c" class="" dir="auto">1. Add the <code>debate</code> block</h3><p id="42c85362-4b10-80ee-a129-f4858146cea0" class="" dir="auto">New <code>config.json</code>:</p><pre id="42c85362-4b10-80b4-a167-c66fae11d1a1" class="code code-wrap" data-notion-code-syntax="json"><code class="language-json" style="white-space:pre-wrap;word-break:break-all">{
+  &quot;model&quot;: &quot;llama3.2&quot;,
+  &quot;provider_url&quot;: &quot;http://localhost:11434/api/chat&quot;,
+  &quot;api_key&quot;: null,
+  &quot;generator_temp_first&quot;: 0.8,
+  &quot;generator_temp_revise&quot;: 0.3,
+  &quot;critic_temp&quot;: 0.0,
+  &quot;critic_seed&quot;: 42,
+  &quot;round_budget&quot;: 5,
+  &quot;rubric_file&quot;: &quot;rubric_mytask.json&quot;,
+  &quot;debate&quot;: {&quot;num_agents&quot;: 3, &quot;num_rounds&quot;: 2, &quot;temperature_schedule&quot;: [0.7, 0.4], &quot;seed_base&quot;: 100}
+}</code></pre><h3 id="42c85362-4b10-807e-bba7-f3d4b46271af" class="" dir="auto">2. Create <code>lab4.py</code></h3><p id="42c85362-4b10-80da-882e-f747529accff" class="" dir="auto">Created <code>lab4.py</code> and filled in the TODOs.</p><pre id="42c85362-4b10-8098-80ff-c5a0d34ed8e2" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">import requests
+import json
+import re
+import traceback
+from collections import Counter
+
+def load_config(path=&quot;config.json&quot;):
+    with open(path) as f:
+        return json.load(f)
+
+def agent_respond(question, agent_id, round_num, peer_answers, config):
+    &quot;&quot;&quot;
+    Generate one agent&#x27;s response for the given round.
+    round_num: 1-indexed
+    peer_answers: list of (agent_id, full_response) from the previous round (empty for round 1)
+    Returns the full response text.
+    &quot;&quot;&quot;
+    schedule = config[&quot;debate&quot;][&quot;temperature_schedule&quot;]
+    temp = schedule[min(round_num - 1, len(schedule) - 1)]
+    seed = config[&quot;debate&quot;][&quot;seed_base&quot;] + agent_id * 100 + round_num
+    if round_num == 1:
+        # Independent first round
+        user_content = (
+            f&quot;Question: {question}\n\n&quot;
+            f&quot;Think through this carefully and provide your answer. &quot;
+            f&quot;End your response with a line in exactly this format:\n&quot;
+            f&quot;ANSWER: &lt;your answer here&gt;&quot;
+        )
+    else:
+        # Peer-informed revision round
+        peer_section = &quot;\n\n&quot;.join(
+            f&quot;Agent {pid} said:\n{ans}&quot; for pid, ans in peer_answers
+        )
+        user_content = (
+            f&quot;Question: {question}\n\n&quot;
+            f&quot;Here are the answers from the other agents in the previous round:\n\n&quot;
+            f&quot;{peer_section}\n\n&quot;
+            f&quot;Review their reasoning. You may revise your answer if you find their arguments convincing, &quot;
+            f&quot;or maintain your position with a rebuttal. &quot;
+            f&quot;End your response with a line in exactly this format:\n&quot;
+            f&quot;ANSWER: &lt;your answer here&gt;&quot;
+        )
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_content}]
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: temp, &quot;seed&quot;: seed}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        return response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:agent_respond:agent{agent_id}:round{round_num}] {e}&quot;)
+        traceback.print_exc()
+        raise
+
+def extract_answer(response_text, agent_id, round_num):
+    &quot;&quot;&quot;
+    Extract the ANSWER: line from a response.
+    Returns the answer string, or None if not found (with a located warning).
+    &quot;&quot;&quot;
+    matches = re.findall(r&quot;ANSWER:\s*(.+)&quot;, response_text, re.IGNORECASE)
+    if matches:
+        return matches[-1].strip()
+    print(f&quot;[lab4:extract_answer] WARNING: Agent {agent_id}, round {round_num}: no ANSWER: line found.&quot;)
+    return None
+
+def run_debate(question, config):
+    &quot;&quot;&quot;
+    Run a full multi-agent debate.
+    Returns (final_answers_by_agent, all_round_transcripts, total_calls).
+    &quot;&quot;&quot;
+    num_agents = config[&quot;debate&quot;][&quot;num_agents&quot;]
+    num_rounds = config[&quot;debate&quot;][&quot;num_rounds&quot;]
+    total_calls = 0
+    # round_answers[round][agent_id] = (full_response, extracted_answer)
+    round_answers = {}
+    for round_num in range(1, num_rounds + 1):
+        print(f&quot;\n=== Debate Round {round_num} ===&quot;)
+        round_answers[round_num] = {}
+        for agent_id in range(num_agents):
+            # Peer responses: all agents from the previous round except self
+            if round_num == 1:
+                peer_answers = []
+            else:
+                peer_answers = [
+                    (pid, data[0])
+                    for pid, data in round_answers[round_num - 1].items()
+                    if pid != agent_id
+                ]
+            response = agent_respond(question, agent_id, round_num, peer_answers, config)
+            answer = extract_answer(response, agent_id, round_num)
+            round_answers[round_num][agent_id] = (response, answer)
+            total_calls += 1
+            print(f&quot;  Agent {agent_id}: ANSWER = {answer}&quot;)
+    # Final answers from last round
+    final_answers = {
+        agent_id: data[1]
+        for agent_id, data in round_answers[num_rounds].items()
+        if data[1] is not None
+    }
+    return final_answers, round_answers, total_calls
+
+def majority_vote(final_answers):
+    &quot;&quot;&quot;
+    Return the most common answer among the agents.
+    In case of a tie, return the answer that reached the top count first.
+    &quot;&quot;&quot;
+    if not final_answers:
+        return None
+    # Counter.most_common(1) returns the first answer to reach the top count,
+    # because ties keep the order in which answers were first inserted.
+    return Counter(final_answers.values()).most_common(1)[0][0]
+
+def judge_aggregate(question, round_answers, config):
+    &quot;&quot;&quot;
+    Send every agent&#x27;s final-round response to a separate judge call.
+    Returns (chosen_answer, judge_response_text); chosen_answer is None if the judge gave no ANSWER: line.
+    &quot;&quot;&quot;
+    num_rounds = config[&quot;debate&quot;][&quot;num_rounds&quot;]
+    candidates = &quot;\n\n&quot;.join(
+        f&quot;Agent {agent_id} (ANSWER: {answer or &#x27;(no answer)&#x27;}):\n{response}&quot;
+        for agent_id, (response, answer) in round_answers[num_rounds].items()
+    )
+    user_content = (
+        f&quot;Question: {question}\n\n&quot;
+        f&quot;Several agents debated this question. Here is each agent&#x27;s final response:\n\n&quot;
+        f&quot;{candidates}\n\n&quot;
+        f&quot;You are the judge. Do not count votes. Choose the answer that is best supported by correct reasoning, &quot;
+        f&quot;even if only one agent gave it. Explain your choice in one or two sentences, then end with a line &quot;
+        f&quot;in exactly this format:\n&quot;
+        f&quot;ANSWER: &lt;the answer you choose&gt;&quot;
+    )
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_content}], &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: config[&quot;critic_temp&quot;], &quot;seed&quot;: config[&quot;critic_seed&quot;]}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        judge_text = response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:judge_aggregate:network] {e}&quot;)
+        traceback.print_exc()
+        raise
+    return extract_answer(judge_text, &quot;judge&quot;, num_rounds), judge_text</code></pre><h3 id="42c85362-4b10-803d-82d9-c14e1701ad3d" class="" dir="auto">3. Create <code>run_b.py</code></h3><pre id="42c85362-4b10-809d-809a-c5e5ffa78ee4" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all"># run_b.py: one single call, then a full debate combined both ways, on the same question
+from lab4 import load_config, agent_respond, extract_answer, run_debate, majority_vote, judge_aggregate
+
+QUESTION = &quot;A backpack costs 10 dollars more than a water bottle. Together they cost 30 dollars. What does the water bottle cost?&quot;
+
+config = load_config()
+single = extract_answer(agent_respond(QUESTION, 0, 1, [], config), &quot;single&quot;, 1)
+print(f&quot;=== SINGLE CALL (1 model call) ===\nANSWER = {single}&quot;)
+
+final_answers, transcripts, calls = run_debate(QUESTION, config)
+judge_choice, judge_text = judge_aggregate(QUESTION, transcripts, config)
+print(f&quot;\nFinal answers: {final_answers}&quot;)
+print(f&quot;Majority vote: {majority_vote(final_answers)}&quot;)
+print(f&quot;Judge agent: {judge_choice}&quot;)
+print(f&quot;Debate model calls: {calls + 1}&quot;)
+</code></pre><h3 id="42c85362-4b10-809e-aee3-cff6d5e948f8" class="" dir="auto">4. Run it</h3><p id="42c85362-4b10-80d7-97ac-e3be29548237" class="" dir="auto">Ran:</p><pre id="42c85362-4b10-8051-a0bb-d98c03dbbc1b" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_b.py | tee practice_b.txt</code></pre><p id="42c85362-4b10-80bd-8891-df9160256083" class="" dir="auto">Output:</p><pre id="42c85362-4b10-8083-82d9-ce046725c44d" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">=== SINGLE CALL (1 model call) ===
+ANSWER = 10
+
+=== Debate Round 1 ===
+  Agent 0: ANSWER = 10
+  Agent 1: ANSWER = 10
+  Agent 2: ANSWER = 10
+
+=== Debate Round 2 ===
+  Agent 0: ANSWER = 10
+  Agent 1: ANSWER = 10
+  Agent 2: ANSWER = 10
+
+Final answers: {0: &#x27;10&#x27;, 1: &#x27;10&#x27;, 2: &#x27;10&#x27;}
+Majority vote: 10
+Judge agent: 10
+Debate model calls: 7</code></pre><h3 id="42c85362-4b10-8017-9cdb-f7478edb8a61" class="" dir="auto">5. Change One Setting</h3><p id="42c85362-4b10-80ce-b2d7-e7c207d692f9" class="" dir="auto">Changed <code>num_agents</code> from 3 to 5.</p><p id="42c85362-4b10-8039-9048-d73113110e8e" class="" dir="auto">Output:</p><pre id="42c85362-4b10-808f-87e9-e2aee20046f1" class="code code-wrap" data-notion-code-syntax="json"><code class="language-json" style="white-space:pre-wrap;word-break:break-all">=== SINGLE CALL (1 model call) ===
+ANSWER = 10
+
+=== Debate Round 1 ===
+  Agent 0: ANSWER = 10
+  Agent 1: ANSWER = 10
+  Agent 2: ANSWER = 10
+  Agent 3: ANSWER = 10
+  Agent 4: ANSWER = 10
+
+=== Debate Round 2 ===
+  Agent 0: ANSWER = 10
+  Agent 1: ANSWER = 10
+  Agent 2: ANSWER = 10
+  Agent 3: ANSWER = 10
+  Agent 4: ANSWER = 10
+
+Final answers: {0: &#x27;10&#x27;, 1: &#x27;10&#x27;, 2: &#x27;10&#x27;, 3: &#x27;10&#x27;, 4: &#x27;10&#x27;}
+Majority vote: 10
+Judge agent: 10
+Debate model calls: 11</code></pre><h2 id="42c85362-4b10-80d1-9832-ebf49bba1ac9" class="" dir="auto">Try It</h2><h3 id="42c85362-4b10-8057-a8b5-e46c946861d0" class="" dir="auto">1. Set QUESTION</h3><p id="42c85362-4b10-8025-b668-c081da7d1362" class="" dir="auto">Set <code>QUESTION</code> in <code>run_b.py</code> to:</p><pre id="42c85362-4b10-8049-8ccb-c7530ef4df9a" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">QUESTION = &quot;&quot;&quot;A marketing team requests a product display containing:
+- 4 boxes of Product A
+- 3 boxes of Product B
+- 5 boxes of Product C
+
+The vendor submits a proposed display containing:
+- 4 boxes of Product A
+- 2 boxes of Product B
+- 5 boxes of Product C
+
+How many boxes were requested in total? How many boxes are in the proposed display? Is the display correct? If not, identify exactly what is missing.
+
+Write your response as follows:
+ANSWER: ? boxes requested, ? boxes in the proposed display, and ? box(es) of Product(s) ? is/are missing.
+&quot;&quot;&quot;</code></pre><h3 id="42c85362-4b10-805b-ac33-c2326aa128a4" class="" dir="auto">2. Run it</h3><p id="42c85362-4b10-8090-915f-f69e221c2a32" class="" dir="auto">Ran:</p><pre id="42c85362-4b10-80d7-83a6-ece49a832029" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_b.py | tee practice_b.txt</code></pre><p id="42c85362-4b10-8056-a46d-f7460273ac46" class="" dir="auto">Output:</p><pre id="42c85362-4b10-80ca-81ad-e6161930e358" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">[lab4:extract_answer] WARNING: Agent single, round 1: no ANSWER: line found.
+
+=== FULL SINGLE RESPONSE ===
+To calculate the total number of boxes requested, we need to add the number of boxes for each product:
+
+Requested total: 4 (Product A) + 3 (Product B) + 5 (Product C) = 12 boxes
+
+To calculate the total number of boxes in the proposed display, we also add the number of boxes for each product:
+
+Proposed total: 4 (Product A) + 2 (Product B) + 5 (Product C) = 11 boxes
+
+Comparing the two totals, we can see that the proposed display has 1 box fewer than the requested total.
+
+Therefore, the display is not correct, and exactly what is missing is 1 box of Product B.
+[lab4:extract_answer] WARNING: Agent single, round 1: no ANSWER: line found.
+=== SINGLE CALL (1 model call) ===
+ANSWER = None
+
+=== Debate Round 1 ===
+[lab4:extract_answer] WARNING: Agent 0, round 1: no ANSWER: line found.
+  Agent 0: ANSWER = None
+  Agent 1: ANSWER = The requested display contains 12 boxes, the proposed display contains 11 boxes, and the display is missing 1 box of Product B.
+  Agent 2: ANSWER = 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+
+=== Debate Round 2 ===
+  Agent 0: ANSWER = 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+  Agent 1: ANSWER = 12 boxes requested, 11 boxes in the proposed display, missing 1 box overall.
+  Agent 2: ANSWER = 12 boxes requested, 11 boxes in the proposed display, and 1 box of Product B is missing.
+
+Final answers: {0: &#x27;12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.&#x27;, 1: &#x27;12 boxes requested, 11 boxes in the proposed display, missing 1 box overall.&#x27;, 2: &#x27;12 boxes requested, 11 boxes in the proposed display, and 1 box of Product B is missing.&#x27;}
+Majority vote: 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+Judge agent: 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+Debate model calls: 7</code></pre><p id="42d85362-4b10-8073-9fc1-d8e54c9645bb" class="" dir="auto">As you can see, Agent 0 didn’t answer in the first debate round. This happens consistently, no matter what you change in the temperature or how specific you make the prompt. I had ChatGPT write a new answer extraction system. The new <code>lab4.py</code> is below:</p><pre id="42d85362-4b10-80b6-911c-dc549980d77f" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">import requests
+import json
+import re
+import traceback
+from collections import Counter
+
+def load_config(path=&quot;config.json&quot;):
+    with open(path) as f:
+        return json.load(f)
+
+def agent_respond(question, agent_id, round_num, peer_answers, config):
+    &quot;&quot;&quot;
+    Generate one agent&#x27;s response for the given round.
+    round_num: 1-indexed
+    peer_answers: list of (agent_id, full_response) from the previous round (empty for round 1)
+    Returns the full response text.
+    &quot;&quot;&quot;
+    schedule = config[&quot;debate&quot;][&quot;temperature_schedule&quot;]
+    temp = schedule[min(round_num - 1, len(schedule) - 1)]
+    seed = config[&quot;debate&quot;][&quot;seed_base&quot;] + agent_id * 100 + round_num
+    if round_num == 1:
+        # Independent first round
+        user_content = (
+            f&quot;Question: {question}\n\n&quot;
+            f&quot;Think through this carefully and provide your answer. &quot;
+            f&quot;Your response MUST end with a separate line beginning with ANSWER:. &quot;
+            f&quot;Include all required numerical results and discrepancies in that line. &quot;
+            f&quot;Do not omit this line.\n&quot;
+            f&quot;ANSWER: &lt;your complete answer here&gt;&quot;
+        )
+    else:
+        # Peer-informed revision round
+        peer_section = &quot;\n\n&quot;.join(
+            f&quot;Agent {pid} said:\n{ans}&quot; for pid, ans in peer_answers
+        )
+        user_content = (
+            f&quot;Question: {question}\n\n&quot;
+            f&quot;Here are the answers from the other agents in the previous round:\n\n&quot;
+            f&quot;{peer_section}\n\n&quot;
+            f&quot;Review their reasoning. You may revise your answer if you find their arguments convincing, &quot;
+            f&quot;or maintain your position with a rebuttal. &quot;
+            f&quot;End your response with a line in exactly this format:\n&quot;
+            f&quot;ANSWER: &lt;your answer here&gt;&quot;
+        )
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_content}]
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: temp, &quot;seed&quot;: seed}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        return response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:agent_respond:agent{agent_id}:round{round_num}] {e}&quot;)
+        traceback.print_exc()
+        raise
+
+
+def extract_answer(response_text, agent_id, round_num):
+    &quot;&quot;&quot;
+    Extract an answer from an agent&#x27;s response.
+
+    Priority:
+    1. Explicit ANSWER: line.
+    2. Clearly identifiable final-answer paragraph.
+    3. None if no reliable answer can be identified.
+
+    Returns the extracted answer string, or None.
+    &quot;&quot;&quot;
+
+    if not response_text or not response_text.strip():
+        print(
+            f&quot;[lab4:extract_answer] WARNING: Agent {agent_id}, &quot;
+            f&quot;round {round_num}: empty response.&quot;
+        )
+        return None
+
+    # First, look for an explicit ANSWER: line.
+    answer_match = re.search(
+        r&quot;^\s*ANSWER:\s*(.+?)\s*$&quot;,
+        response_text,
+        re.IGNORECASE | re.MULTILINE
+    )
+
+    if answer_match:
+        answer = answer_match.group(1).strip()
+
+        # Ignore placeholder instructions.
+        if answer and not answer.startswith(&quot;&lt;your&quot;):
+            return answer
+
+    # Second, look for a clearly labeled final answer.
+    fallback_patterns = [
+        r&quot;(?:Final answer|Final conclusion)\s*:\s*(.+)&quot;,
+        r&quot;(?:Therefore|Thus),?\s+(.+)&quot;,
+    ]
+
+    for pattern in fallback_patterns:
+        matches = re.findall(
+            pattern,
+            response_text,
+            re.IGNORECASE
+        )
+
+        if matches:
+            answer = matches[-1].strip()
+
+            if answer:
+                print(
+                    f&quot;[lab4:extract_answer] RECOVERED: Agent {agent_id}, &quot;
+                    f&quot;round {round_num}: answer extracted without ANSWER: label.&quot;
+                )
+                return answer
+
+    # No reliable answer found.
+    print(
+        f&quot;[lab4:extract_answer] WARNING: Agent {agent_id}, &quot;
+        f&quot;round {round_num}: no extractable answer found.&quot;
+    )
+
+    return None
+
+def run_debate(question, config):
+    &quot;&quot;&quot;
+    Run a full multi-agent debate.
+    Returns (final_answers_by_agent, all_round_transcripts, total_calls).
+    &quot;&quot;&quot;
+    num_agents = config[&quot;debate&quot;][&quot;num_agents&quot;]
+    num_rounds = config[&quot;debate&quot;][&quot;num_rounds&quot;]
+    total_calls = 0
+    # round_answers[round][agent_id] = (full_response, extracted_answer)
+    round_answers = {}
+    for round_num in range(1, num_rounds + 1):
+        print(f&quot;\n=== Debate Round {round_num} ===&quot;)
+        round_answers[round_num] = {}
+        for agent_id in range(num_agents):
+            # Peer responses: all agents from the previous round except self
+            if round_num == 1:
+                peer_answers = []
+            else:
+                peer_answers = [
+                    (pid, data[0])
+                    for pid, data in round_answers[round_num - 1].items()
+                    if pid != agent_id
+                ]
+            response = agent_respond(question, agent_id, round_num, peer_answers, config)
+            answer = extract_answer(response, agent_id, round_num)
+            round_answers[round_num][agent_id] = (response, answer)
+            total_calls += 1
+            print(f&quot;  Agent {agent_id}: ANSWER = {answer}&quot;)
+    # Final answers from last round
+    final_answers = {
+        agent_id: data[1]
+        for agent_id, data in round_answers[num_rounds].items()
+        if data[1] is not None
+    }
+    return final_answers, round_answers, total_calls
+
+def majority_vote(final_answers):
+    &quot;&quot;&quot;
+    Return the most common answer among the agents.
+    In case of a tie, return the answer that reached the top count first.
+    &quot;&quot;&quot;
+    if not final_answers:
+        return None
+    # Counter.most_common(1) returns the first answer to reach the top count,
+    # because ties keep the order in which answers were first inserted.
+    return Counter(final_answers.values()).most_common(1)[0][0]
+
+def judge_aggregate(question, round_answers, config):
+    &quot;&quot;&quot;
+    Send every agent&#x27;s final-round response to a separate judge call.
+    Returns (chosen_answer, judge_response_text); chosen_answer is None if the judge gave no ANSWER: line.
+    &quot;&quot;&quot;
+    num_rounds = config[&quot;debate&quot;][&quot;num_rounds&quot;]
+    candidates = &quot;\n\n&quot;.join(
+        f&quot;Agent {agent_id} (ANSWER: {answer or &#x27;(no answer)&#x27;}):\n{response}&quot;
+        for agent_id, (response, answer) in round_answers[num_rounds].items()
+    )
+    user_content = (
+        f&quot;Question: {question}\n\n&quot;
+        f&quot;Several agents debated this question. Here is each agent&#x27;s final response:\n\n&quot;
+        f&quot;{candidates}\n\n&quot;
+        f&quot;You are the judge. Do not count votes. Choose the answer that is best supported by correct reasoning, &quot;
+        f&quot;even if only one agent gave it. Explain your choice in one or two sentences, then end with a line &quot;
+        f&quot;in exactly this format:\n&quot;
+        f&quot;ANSWER: &lt;the answer you choose&gt;&quot;
+    )
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_content}], &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: config[&quot;critic_temp&quot;], &quot;seed&quot;: config[&quot;critic_seed&quot;]}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        judge_text = response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:judge_aggregate:network] {e}&quot;)
+        traceback.print_exc()
+        raise
+    return extract_answer(judge_text, &quot;judge&quot;, num_rounds), judge_text
+</code></pre><p id="42d85362-4b10-8015-940a-d45332bd8124" class="" dir="auto">And when I ran</p><pre id="42d85362-4b10-802d-abf0-ccbaea53b587" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_b.py | tee practice_b.txt</code></pre><p id="42d85362-4b10-80e1-b438-ca33fc03d3f5" class="" dir="auto">I got</p><pre id="42d85362-4b10-80a9-9bed-d6163d1f9ddd" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">tristansmith@Tristans-MacBook-Air MultiAgent % python3 run_b.py | tee practice_b.txt
+
+=== FULL SINGLE RESPONSE ===
+To calculate the total number of boxes requested, we need to add the number of boxes for each product:
+
+Requested total: 4 (Product A) + 3 (Product B) + 5 (Product C) = 12 boxes
+
+To calculate the total number of boxes in the proposed display, we also add the number of boxes for each product:
+
+Proposed total: 4 (Product A) + 2 (Product B) + 5 (Product C) = 11 boxes
+
+Comparing the two totals, we can see that the proposed display has 1 box fewer than the requested total.
+
+Therefore, the display is not correct, and exactly what is missing is 1 box of Product B.
+[lab4:extract_answer] RECOVERED: Agent single, round 1: answer extracted without ANSWER: label.
+=== SINGLE CALL (1 model call) ===
+ANSWER = the display is not correct, and exactly what is missing is 1 box of Product B.
+
+=== Debate Round 1 ===
+[lab4:extract_answer] RECOVERED: Agent 0, round 1: answer extracted without ANSWER: label.
+  Agent 0: ANSWER = the display is not correct, and exactly what is missing is 1 box of Product B.
+  Agent 1: ANSWER = The requested display contains 12 boxes, the proposed display contains 11 boxes, and the display is missing 1 box of Product B.
+  Agent 2: ANSWER = 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+
+=== Debate Round 2 ===
+  Agent 0: ANSWER = 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+  Agent 1: ANSWER = 12 boxes requested, 11 boxes in the proposed display, missing 1 box overall.
+  Agent 2: ANSWER = 12 boxes requested, 11 boxes in the proposed display, and 1 box of Product B is missing.
+
+Final answers: {0: &#x27;12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.&#x27;, 1: &#x27;12 boxes requested, 11 boxes in the proposed display, missing 1 box overall.&#x27;, 2: &#x27;12 boxes requested, 11 boxes in the proposed display, and 1 box of Product B is missing.&#x27;}
+Majority vote: 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+Judge agent: 12 boxes requested, 11 boxes in the proposed display, missing 1 box of Product B.
+Debate model calls: 7</code></pre><p id="42d85362-4b10-80d3-a17b-f030540fe5cd" class="" dir="auto">Now Agent 0’s reasoning is being considered properly.</p><h1 id="42b85362-4b10-80ce-aaaa-d24be08b35f4" class="" dir="auto"><strong>Part C: Consensus (25 points)</strong></h1><h2 id="42b85362-4b10-80d9-ad91-ffe4ce69159e" class="" dir="auto"><strong>Practice</strong></h2><h3 id="42d85362-4b10-80e9-a85d-d4bba924c200" class="" dir="auto">1. Install packages</h3><p id="42d85362-4b10-80bc-be1f-cb1e7a13f42a" class="" dir="auto">Ran:</p><pre id="42d85362-4b10-8081-a3a5-c913fda1b441" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 -m pip install sentence-transformers scikit-learn numpy
+python3 -c &quot;from sentence_transformers import SentenceTransformer as S; print(S(&#x27;all-MiniLM-L6-v2&#x27;).encode([&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]).shape)&quot;</code></pre><p id="42d85362-4b10-80ee-ba75-f718af8c3b4a" class="" dir="auto">Output:</p><pre id="42d85362-4b10-80e7-86e0-fd9f1917c989" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Collecting sentence-transformers
+  Downloading sentence_transformers-6.3.0-py3-none-any.whl.metadata (20 kB)
+Collecting scikit-learn
+  Downloading scikit_learn-1.9.1-cp313-cp313-macosx_12_0_arm64.whl.metadata (9.3 kB)
+Requirement already satisfied: numpy in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (2.1.2)
+Collecting transformers&lt;6.0.0,&gt;=5.0.0 (from sentence-transformers)
+  Downloading transformers-5.26.0-py3-none-any.whl.metadata (27 kB)
+Requirement already satisfied: tokenizers&gt;=0.19 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from sentence-transformers) (0.23.3)
+Requirement already satisfied: huggingface-hub&lt;3.0.0,&gt;=1.3.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from sentence-transformers) (2.5.0)
+Collecting torch&gt;=2.2 (from sentence-transformers)
+  Downloading torch-2.15.0-cp313-cp313-macosx_14_0_arm64.whl.metadata (36 kB)
+Requirement already satisfied: scipy&gt;=1.0.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from sentence-transformers) (1.14.1)
+Requirement already satisfied: typing_extensions&gt;=4.10.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from sentence-transformers) (4.16.0)
+Requirement already satisfied: tqdm&gt;=4.0.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from sentence-transformers) (4.70.1)
+Requirement already satisfied: click&lt;9.0.0,&gt;=8.4.2 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (8.5.1)
+Requirement already satisfied: filelock&gt;=3.10.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (4.3.2)
+Requirement already satisfied: fsspec&gt;=2023.5.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (2026.9.0)
+Requirement already satisfied: hf-xet&lt;2.0.0,&gt;=1.6.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (1.8.0)
+Requirement already satisfied: httpx2&lt;3,&gt;=2.0.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (2.17.0)
+Requirement already satisfied: packaging&gt;=20.9 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (24.1)
+Requirement already satisfied: pyyaml&gt;=5.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (6.0.4)
+Requirement already satisfied: anyio&gt;=4.10 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from httpx2&lt;3,&gt;=2.0.0-&gt;huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (4.16.0)
+Requirement already satisfied: httpcore2==2.17.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from httpx2&lt;3,&gt;=2.0.0-&gt;huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (2.17.0)
+Requirement already satisfied: idna&gt;=3.18 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from httpx2&lt;3,&gt;=2.0.0-&gt;huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (3.19)
+Requirement already satisfied: truststore&gt;=0.10 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from httpx2&lt;3,&gt;=2.0.0-&gt;huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (0.10.5)
+Requirement already satisfied: h11&gt;=0.16 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from httpcore2==2.17.0-&gt;httpx2&lt;3,&gt;=2.0.0-&gt;huggingface-hub&lt;3.0.0,&gt;=1.3.0-&gt;sentence-transformers) (0.16.0)
+Requirement already satisfied: regex&gt;=2025.10.22 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (2026.11.30)
+Requirement already satisfied: typer in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (0.29.3)
+Collecting safetensors&gt;=0.8.0 (from transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers)
+  Downloading safetensors-0.8.0-cp310-abi3-macosx_11_0_arm64.whl.metadata (4.2 kB)
+Collecting kernels&lt;0.20,&gt;=0.19.1 (from transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers)
+  Downloading kernels-0.19.1-cp310-abi3-macosx_11_0_arm64.whl.metadata (3.2 kB)
+Collecting tomlkit&gt;=0.13.3 (from kernels&lt;0.20,&gt;=0.19.1-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers)
+  Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+Collecting joblib&gt;=1.4.0 (from scikit-learn)
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting narwhals&gt;=2.0.1 (from scikit-learn)
+  Downloading narwhals-2.30.0-py3-none-any.whl.metadata (15 kB)
+Collecting threadpoolctl&gt;=3.5.0 (from scikit-learn)
+  Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Collecting cloudpickle&gt;=3.0 (from joblib&gt;=1.4.0-&gt;scikit-learn)
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Collecting setuptools&gt;=77.0.3 (from torch&gt;=2.2-&gt;sentence-transformers)
+  Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting sympy&gt;=1.13.3 (from torch&gt;=2.2-&gt;sentence-transformers)
+  Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting networkx&gt;=2.5.1 (from torch&gt;=2.2-&gt;sentence-transformers)
+  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting jinja2 (from torch&gt;=2.2-&gt;sentence-transformers)
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting mpmath&lt;1.4,&gt;=1.1.0 (from sympy&gt;=1.13.3-&gt;torch&gt;=2.2-&gt;sentence-transformers)
+  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting MarkupSafe&gt;=2.0 (from jinja2-&gt;torch&gt;=2.2-&gt;sentence-transformers)
+  Downloading markupsafe-3.0.4-cp313-cp313-macosx_11_0_arm64.whl.metadata (2.7 kB)
+Requirement already satisfied: pydantic&gt;=2.5.3 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (2.14.4)
+Requirement already satisfied: shellingham&gt;=1.3.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (1.5.4)
+Requirement already satisfied: rich&gt;=13.8.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (15.0.0)
+Requirement already satisfied: annotated-doc&gt;=0.0.2 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (0.0.7)
+Requirement already satisfied: annotated-types&gt;=0.6.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from pydantic&gt;=2.5.3-&gt;typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from pydantic&gt;=2.5.3-&gt;typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (2.50.5)
+Requirement already satisfied: typing-inspection&gt;=0.4.4 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from pydantic&gt;=2.5.3-&gt;typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (0.4.5)
+Requirement already satisfied: markdown-it-py&gt;=2.2.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from rich&gt;=13.8.0-&gt;typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (4.3.0)
+Requirement already satisfied: pygments&lt;3.0.0,&gt;=2.13.0 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from rich&gt;=13.8.0-&gt;typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (2.21.0)
+Requirement already satisfied: mdurl~=0.1 in /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages (from markdown-it-py&gt;=2.2.0-&gt;rich&gt;=13.8.0-&gt;typer-&gt;transformers&lt;6.0.0,&gt;=5.0.0-&gt;sentence-transformers) (0.1.2)
+Downloading sentence_transformers-6.3.0-py3-none-any.whl (780 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 780.3/780.3 kB 16.7 MB/s  0:00:00
+Downloading transformers-5.26.0-py3-none-any.whl (14.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.0/14.0 MB 28.0 MB/s  0:00:00
+Downloading kernels-0.19.1-cp310-abi3-macosx_11_0_arm64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 34.6 MB/s  0:00:00
+Downloading scikit_learn-1.9.1-cp313-cp313-macosx_12_0_arm64.whl (8.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 37.8 MB/s  0:00:00
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Downloading narwhals-2.30.0-py3-none-any.whl (510 kB)
+Downloading safetensors-0.8.0-cp310-abi3-macosx_11_0_arm64.whl (484 kB)
+Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+Downloading torch-2.15.0-cp313-cp313-macosx_14_0_arm64.whl (138.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 138.6/138.6 MB 30.8 MB/s  0:00:04
+Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 30.1 MB/s  0:00:00
+Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 24.6 MB/s  0:00:00
+Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 33.6 MB/s  0:00:00
+Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 16.4 MB/s  0:00:00
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp313-cp313-macosx_11_0_arm64.whl (12 kB)
+Installing collected packages: mpmath, tomlkit, threadpoolctl, sympy, setuptools, safetensors, networkx, narwhals, MarkupSafe, cloudpickle, joblib, jinja2, torch, scikit-learn, kernels, transformers, sentence-transformers
+Successfully installed MarkupSafe-3.0.4 cloudpickle-3.1.3 jinja2-3.1.6 joblib-1.6.0 kernels-0.19.1 mpmath-1.3.0 narwhals-2.30.0 networkx-3.7 safetensors-0.8.0 scikit-learn-1.9.1 sentence-transformers-6.3.0 setuptools-84.2.1 sympy-1.14.0 threadpoolctl-3.8.0 tomlkit-0.15.3 torch-2.15.0 transformers-5.26.0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+modules.json: 100%|████████████████████████████████████████████████████████████████████| 349/349 [00:00&lt;00:00, 668kB/s]
+config_sentence_transformers.json: 100%|███████████████████████████████████████████████| 116/116 [00:00&lt;00:00, 409kB/s]
+README.md: 100%|██████████████████████████████████████████████████████████████████| 10.5k/10.5k [00:00&lt;00:00, 8.09MB/s]
+sentence_bert_config.json: 100%|█████████████████████████████████████████████████████| 53.0/53.0 [00:00&lt;00:00, 213kB/s]
+config.json: 100%|████████████████████████████████████████████████████████████████████| 612/612 [00:00&lt;00:00, 1.42MB/s]
+model.safetensors: downloading bytes: █████████████████████████████████████████████████████████████| 85.0MB, 7.13MB/s  
+model.safetensors: reconstructing file: 100%|█████████████████████████████████████████████| 90.9MB / 90.9MB, 8.16MB/s  
+Loading weights: 100%|████████████████████████████████████████████████████████████| 103/103 [00:00&lt;00:00, 15286.55it/s]
+tokenizer_config.json: 100%|██████████████████████████████████████████████████████████| 350/350 [00:00&lt;00:00, 2.69MB/s]
+vocab.txt: 100%|████████████████████████████████████████████████████████████████████| 232k/232k [00:00&lt;00:00, 6.58MB/s]
+tokenizer.json: 100%|███████████████████████████████████████████████████████████████| 466k/466k [00:00&lt;00:00, 17.4MB/s]
+special_tokens_map.json: 100%|█████████████████████████████████████████████████████████| 112/112 [00:00&lt;00:00, 512kB/s]
+config.json: 100%|█████████████████████████████████████████████████████████████████████| 190/190 [00:00&lt;00:00, 508kB/s]
+(3, 384)</code></pre><h3 id="42d85362-4b10-80dc-9c71-d2cae01939bd" class="" dir="auto">2. Edit <code>config.json</code></h3><p id="42d85362-4b10-8069-b641-f95d14ac5bf0" class="" dir="auto">Added the <code>consensus</code> block below to <code>config.json</code>, with a comma after the <code>debate</code> block.</p><pre id="42d85362-4b10-80e0-b00b-c1563d76e927" class="code code-wrap" data-notion-code-syntax="json"><code class="language-json" style="white-space:pre-wrap;word-break:break-all">{
+  &quot;model&quot;: &quot;llama3.2&quot;,
+  &quot;provider_url&quot;: &quot;http://localhost:11434/api/chat&quot;,
+  &quot;api_key&quot;: null,
+  &quot;generator_temp_first&quot;: 0.8,
+  &quot;generator_temp_revise&quot;: 0.3,
+  &quot;critic_temp&quot;: 0.0,
+  &quot;critic_seed&quot;: 42,
+  &quot;round_budget&quot;: 5,
+  &quot;rubric_file&quot;: &quot;rubric_mytask.json&quot;,
+  &quot;debate&quot;: {&quot;num_agents&quot;: 3, &quot;num_rounds&quot;: 2, &quot;temperature_schedule&quot;: [0.7, 0.4], &quot;seed_base&quot;: 100},
+&quot;consensus&quot;: {&quot;num_samples&quot;: 6, &quot;sample_temperature&quot;: 0.8, &quot;synthesizer_temperature&quot;: 0.1,
+              &quot;distance_threshold&quot;: 0.3, &quot;embed_model&quot;: &quot;all-MiniLM-L6-v2&quot;}
+}</code></pre><h3 id="42d85362-4b10-80c2-a8b3-ff9c506515e4" class="" dir="auto">3. Edit <code>lab4.py</code></h3><p id="42d85362-4b10-8069-a6e2-ec75e505427d" class="" dir="auto">New <code>lab4.py</code>:</p><pre id="42d85362-4b10-8032-94ee-f5056356e75f" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">import requests
+import json
+import re
+import traceback
+from collections import Counter
+
+def load_config(path=&quot;config.json&quot;):
+    with open(path) as f:
+        return json.load(f)
+
+def agent_respond(question, agent_id, round_num, peer_answers, config):
+    &quot;&quot;&quot;
+    Generate one agent&#x27;s response for the given round.
+    round_num: 1-indexed
+    peer_answers: list of (agent_id, full_response) from the previous round (empty for round 1)
+    Returns the full response text.
+    &quot;&quot;&quot;
+    schedule = config[&quot;debate&quot;][&quot;temperature_schedule&quot;]
+    temp = schedule[min(round_num - 1, len(schedule) - 1)]
+    seed = config[&quot;debate&quot;][&quot;seed_base&quot;] + agent_id * 100 + round_num
+    if round_num == 1:
+        # Independent first round
+        user_content = (
+            f&quot;Question: {question}\n\n&quot;
+            f&quot;Think through this carefully and provide your answer. &quot;
+            f&quot;Your response MUST end with a separate line beginning with ANSWER:. &quot;
+            f&quot;Include all required numerical results and discrepancies in that line. &quot;
+            f&quot;Do not omit this line.\n&quot;
+            f&quot;ANSWER: &lt;your complete answer here&gt;&quot;
+        )
+    else:
+        # Peer-informed revision round
+        peer_section = &quot;\n\n&quot;.join(
+            f&quot;Agent {pid} said:\n{ans}&quot; for pid, ans in peer_answers
+        )
+        user_content = (
+            f&quot;Question: {question}\n\n&quot;
+            f&quot;Here are the answers from the other agents in the previous round:\n\n&quot;
+            f&quot;{peer_section}\n\n&quot;
+            f&quot;Review their reasoning. You may revise your answer if you find their arguments convincing, &quot;
+            f&quot;or maintain your position with a rebuttal. &quot;
+            f&quot;End your response with a line in exactly this format:\n&quot;
+            f&quot;ANSWER: &lt;your answer here&gt;&quot;
+        )
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_content}]
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: temp, &quot;seed&quot;: seed}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        return response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:agent_respond:agent{agent_id}:round{round_num}] {e}&quot;)
+        traceback.print_exc()
+        raise
+
+
+def extract_answer(response_text, agent_id, round_num):
+    &quot;&quot;&quot;
+    Extract an answer from an agent&#x27;s response.
+
+    Priority:
+    1. Explicit ANSWER: line.
+    2. Clearly identifiable final-answer paragraph.
+    3. None if no reliable answer can be identified.
+
+    Returns the extracted answer string, or None.
+    &quot;&quot;&quot;
+
+    if not response_text or not response_text.strip():
+        print(
+            f&quot;[lab4:extract_answer] WARNING: Agent {agent_id}, &quot;
+            f&quot;round {round_num}: empty response.&quot;
+        )
+        return None
+
+    # First, look for an explicit ANSWER: line.
+    answer_match = re.search(
+        r&quot;^\s*ANSWER:\s*(.+?)\s*$&quot;,
+        response_text,
+        re.IGNORECASE | re.MULTILINE
+    )
+
+    if answer_match:
+        answer = answer_match.group(1).strip()
+
+        # Ignore placeholder instructions.
+        if answer and not answer.startswith(&quot;&lt;your&quot;):
+            return answer
+
+    # Second, look for a clearly labeled final answer.
+    fallback_patterns = [
+        r&quot;(?:Final answer|Final conclusion)\s*:\s*(.+)&quot;,
+        r&quot;(?:Therefore|Thus),?\s+(.+)&quot;,
+    ]
+
+    for pattern in fallback_patterns:
+        matches = re.findall(
+            pattern,
+            response_text,
+            re.IGNORECASE
+        )
+
+        if matches:
+            answer = matches[-1].strip()
+
+            if answer:
+                print(
+                    f&quot;[lab4:extract_answer] RECOVERED: Agent {agent_id}, &quot;
+                    f&quot;round {round_num}: answer extracted without ANSWER: label.&quot;
+                )
+                return answer
+
+    # No reliable answer found.
+    print(
+        f&quot;[lab4:extract_answer] WARNING: Agent {agent_id}, &quot;
+        f&quot;round {round_num}: no extractable answer found.&quot;
+    )
+
+    return None
+
+def run_debate(question, config):
+    &quot;&quot;&quot;
+    Run a full multi-agent debate.
+    Returns (final_answers_by_agent, all_round_transcripts, total_calls).
+    &quot;&quot;&quot;
+    num_agents = config[&quot;debate&quot;][&quot;num_agents&quot;]
+    num_rounds = config[&quot;debate&quot;][&quot;num_rounds&quot;]
+    total_calls = 0
+    # round_answers[round][agent_id] = (full_response, extracted_answer)
+    round_answers = {}
+    for round_num in range(1, num_rounds + 1):
+        print(f&quot;\n=== Debate Round {round_num} ===&quot;)
+        round_answers[round_num] = {}
+        for agent_id in range(num_agents):
+            # Peer responses: all agents from the previous round except self
+            if round_num == 1:
+                peer_answers = []
+            else:
+                peer_answers = [
+                    (pid, data[0])
+                    for pid, data in round_answers[round_num - 1].items()
+                    if pid != agent_id
+                ]
+            response = agent_respond(question, agent_id, round_num, peer_answers, config)
+            answer = extract_answer(response, agent_id, round_num)
+            round_answers[round_num][agent_id] = (response, answer)
+            total_calls += 1
+            print(f&quot;  Agent {agent_id}: ANSWER = {answer}&quot;)
+    # Final answers from last round
+    final_answers = {
+        agent_id: data[1]
+        for agent_id, data in round_answers[num_rounds].items()
+        if data[1] is not None
+    }
+    return final_answers, round_answers, total_calls
+
+def majority_vote(final_answers):
+    &quot;&quot;&quot;
+    Return the most common answer among the agents.
+    In case of a tie, return the answer that reached the top count first.
+    &quot;&quot;&quot;
+    if not final_answers:
+        return None
+    # Counter.most_common(1) returns the first answer to reach the top count,
+    # because ties keep the order in which answers were first inserted.
+    return Counter(final_answers.values()).most_common(1)[0][0]
+
+def judge_aggregate(question, round_answers, config):
+    &quot;&quot;&quot;
+    Send every agent&#x27;s final-round response to a separate judge call.
+    Returns (chosen_answer, judge_response_text); chosen_answer is None if the judge gave no ANSWER: line.
+    &quot;&quot;&quot;
+    num_rounds = config[&quot;debate&quot;][&quot;num_rounds&quot;]
+    candidates = &quot;\n\n&quot;.join(
+        f&quot;Agent {agent_id} (ANSWER: {answer or &#x27;(no answer)&#x27;}):\n{response}&quot;
+        for agent_id, (response, answer) in round_answers[num_rounds].items()
+    )
+    user_content = (
+        f&quot;Question: {question}\n\n&quot;
+        f&quot;Several agents debated this question. Here is each agent&#x27;s final response:\n\n&quot;
+        f&quot;{candidates}\n\n&quot;
+        f&quot;You are the judge. Do not count votes. Choose the answer that is best supported by correct reasoning, &quot;
+        f&quot;even if only one agent gave it. Explain your choice in one or two sentences, then end with a line &quot;
+        f&quot;in exactly this format:\n&quot;
+        f&quot;ANSWER: &lt;the answer you choose&gt;&quot;
+    )
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_content}], &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: config[&quot;critic_temp&quot;], &quot;seed&quot;: config[&quot;critic_seed&quot;]}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        judge_text = response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:judge_aggregate:network] {e}&quot;)
+        traceback.print_exc()
+        raise
+    return extract_answer(judge_text, &quot;judge&quot;, num_rounds), judge_text
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+from sklearn.cluster import AgglomerativeClustering
+
+def sample_drafts(question, config):
+    &quot;&quot;&quot;
+    Sample k independent drafts at high temperature.
+    Returns list of draft strings.
+    &quot;&quot;&quot;
+    k = config[&quot;consensus&quot;][&quot;num_samples&quot;]
+    temp = config[&quot;consensus&quot;][&quot;sample_temperature&quot;]
+    drafts = []
+    for i in range(k):
+        seed = config[&quot;debate&quot;][&quot;seed_base&quot;] + i  # different seed per sample
+        messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]
+        payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+                   &quot;options&quot;: {&quot;temperature&quot;: temp, &quot;seed&quot;: seed}}
+        try:
+            response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+            response.raise_for_status()
+            draft = response.json()[&quot;message&quot;][&quot;content&quot;]
+            drafts.append(draft)
+            print(f&quot;  Sample {i+1}/{k}: {draft[:80]}...&quot;)
+        except Exception as e:
+            print(f&quot;[lab4:sample_drafts:sample{i}] {e}&quot;)
+            traceback.print_exc()
+            raise
+    return drafts
+
+def cluster_drafts(drafts, config):
+    &quot;&quot;&quot;
+    Embed drafts, normalize vectors, cluster by cosine distance.
+    Returns (labels, normed, cluster_representatives).
+    labels[i] = cluster ID for draft i.
+    cluster_representatives: dict {cluster_id: (representative_draft, support_count)}
+    &quot;&quot;&quot;
+    embed_model_name = config[&quot;consensus&quot;][&quot;embed_model&quot;]
+    threshold = config[&quot;consensus&quot;][&quot;distance_threshold&quot;]
+    try:
+        embed_model = SentenceTransformer(embed_model_name)
+        embeddings = embed_model.encode(drafts)
+    except Exception as e:
+        print(f&quot;[lab4:cluster_drafts:embed] {e}&quot;)
+        traceback.print_exc()
+        raise
+    # Normalize to unit vectors so cosine distance = 1 - dot product
+    norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
+    normed = embeddings / norms
+    # Merge groups while their average cosine distance stays under the threshold
+    clustering = AgglomerativeClustering(
+        n_clusters=None,
+        distance_threshold=threshold,
+        metric=&quot;cosine&quot;,
+        linkage=&quot;average&quot;
+    )
+    labels = clustering.fit_predict(normed)
+    # For each cluster: the representative (the draft closest to its centroid) and its support count
+    cluster_ids = set(labels)
+    representatives = {}
+    for cid in cluster_ids:
+        indices = [i for i, l in enumerate(labels) if l == cid]
+        support = len(indices)
+        centroid = normed[indices].mean(axis=0)
+        centroid = centroid / np.linalg.norm(centroid)
+        similarities = [normed[i] @ centroid for i in indices]
+        best_idx = indices[int(np.argmax(similarities))]
+        representatives[cid] = (drafts[best_idx], support)
+    print(f&quot;\nClustering: {len(drafts)} drafts -&gt; {len(cluster_ids)} clusters (threshold={threshold})&quot;)
+    for cid, (rep, support) in sorted(representatives.items()):
+        print(f&quot;  Cluster {cid} (support={support}): {rep[:80]}...&quot;)
+    return labels, normed, representatives
+
+def synthesize(question, representatives, config):
+    &quot;&quot;&quot;
+    Build a context from cluster representatives and synthesize a final answer.
+    Returns the synthesized answer string.
+    &quot;&quot;&quot;
+    # Sort by support (descending) so the synthesizer sees majority first
+    sorted_clusters = sorted(representatives.items(), key=lambda x: -x[1][1])
+    total_support = sum(s for _, (_, s) in sorted_clusters)
+    context_parts = []
+    for cid, (rep, support) in sorted_clusters:
+        pct = support / total_support * 100
+        context_parts.append(f&quot;[Cluster {cid}, support={support}/{total_support} ({pct:.0f}%)]\n{rep}&quot;)
+    context = &quot;\n\n---\n\n&quot;.join(context_parts)
+    majority_support = sorted_clusters[0][1][1]
+    close_disagreement = len(sorted_clusters) &gt; 1 and (majority_support / total_support) &lt; 0.6
+    system_prompt = (
+        &quot;You are a synthesizer. You receive several response clusters from independent samples. &quot;
+        &quot;Each cluster is labeled with its support count. &quot;
+        &quot;Your job:\n&quot;
+        &quot;1. Follow the majority position on any factual conflicts.\n&quot;
+        &quot;2. If there is a close disagreement (majority &lt; 60% of samples), disclose it in one sentence at the end.\n&quot;
+        &quot;3. Produce a single coherent, well-written response. Do not just concatenate the clusters.\n\n&quot;
+        + (&quot;NOTE: There is a close disagreement among the samples. Disclose it.&quot; if close_disagreement else &quot;&quot;)
+    )
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Question: {question}\n\nClusters:\n\n{context}&quot;}
+    ]
+    payload = {&quot;model&quot;: config[&quot;model&quot;], &quot;messages&quot;: messages, &quot;stream&quot;: False,
+               &quot;options&quot;: {&quot;temperature&quot;: config[&quot;consensus&quot;][&quot;synthesizer_temperature&quot;],
+                           &quot;seed&quot;: config[&quot;debate&quot;][&quot;seed_base&quot;]}}
+    try:
+        response = requests.post(config[&quot;provider_url&quot;], json=payload, headers=({&quot;Authorization&quot;: f&quot;Bearer {config[&#x27;api_key&#x27;]}&quot;} if config.get(&quot;api_key&quot;) else {}), timeout=60)
+        response.raise_for_status()
+        return response.json()[&quot;message&quot;][&quot;content&quot;]
+    except Exception as e:
+        print(f&quot;[lab4:synthesize] {e}&quot;)
+        traceback.print_exc()
+        raise
+
+def run_consensus(question, config):
+    &quot;&quot;&quot;Full sample-cluster-synthesize pipeline.&quot;&quot;&quot;
+    print(f&quot;\n=== Sampling {config[&#x27;consensus&#x27;][&#x27;num_samples&#x27;]} drafts ===&quot;)
+    drafts = sample_drafts(question, config)
+    print(&quot;\n=== Clustering ===&quot;)
+    labels, embeddings, representatives = cluster_drafts(drafts, config)
+    print(&quot;\n=== Synthesizing ===&quot;)
+    synthesis = synthesize(question, representatives, config)
+    total_calls = config[&quot;consensus&quot;][&quot;num_samples&quot;] + 1  # samples + synthesizer
+    return synthesis, drafts, labels, representatives, total_calls</code></pre><h3 id="42d85362-4b10-80f2-80a0-f773613ca1f1" class="" dir="auto">4. Create <code>run_c.py</code></h3><pre id="42d85362-4b10-8024-8814-e787b407c652" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all"># run_c.py: one single call, then the consensus pipeline, on the same question
+from lab4 import load_config, sample_drafts, run_consensus
+
+QUESTION = &quot;What makes a great study group, and what are the biggest pitfalls to avoid?&quot;
+
+config = load_config()
+one_call = {**config, &quot;consensus&quot;: {**config[&quot;consensus&quot;], &quot;num_samples&quot;: 1}}
+single = sample_drafts(QUESTION, one_call)[0]
+print(f&quot;=== SINGLE CALL (1 model call) ===\n{single}&quot;)
+
+synthesis, drafts, labels, reps, calls = run_consensus(QUESTION, config)
+for i, (label, draft) in enumerate(zip(labels, drafts)):
+    print(f&quot;Draft {i + 1} -&gt; cluster {label}: {draft[:80]}...&quot;)
+print(f&quot;\n=== SYNTHESIZED ANSWER ({calls} model calls) ===\n{synthesis}&quot;)
+</code></pre><h3 id="42d85362-4b10-8054-986c-ca8b3830fd5f" class="" dir="auto">5. Run it</h3><p id="42d85362-4b10-80cf-b71c-f88f9eb04a3c" class="" dir="auto">Ran:</p><pre id="42d85362-4b10-8000-becc-fddf2cc6a6a9" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_c.py | tee practice_c.txt</code></pre><p id="42d85362-4b10-8031-bc65-c2a1b5545c5a" class="" dir="auto">Output:</p><pre id="42d85362-4b10-801a-9639-ca54f02106ec" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Loading weights:   0%|                                                                         | 0/103 [00:00&lt;?, ?it/s]  Sample 1/1: A great study group can be a powerful tool for learning and retaining informatio...
+=== SINGLE CALL (1 model call) ===
+A great study group can be a powerful tool for learning and retaining information, while a poorly managed group can lead to frustration and decreased productivity. Here are some key factors that make a great study group and the biggest pitfalls to avoid:
+
+Key factors of a great study group:
+
+1. **Clear goals and expectations**: Establish a clear understanding of what the group is trying to achieve and what each member expects from the group.
+2. **Diverse perspectives and skills**: A diverse group of students with different learning styles, strengths, and weaknesses can help to ensure that everyone has something valuable to contribute.
+3. **Active participation**: Encourage all members to participate actively in discussions, share their thoughts and ideas, and take ownership of their learning.
+4. **Respect and inclusivity**: Foster an environment of respect and inclusivity, where everyone feels valued and supported.
+5. **Effective communication**: Establish open and clear communication channels, such as regular meetings and updates, to ensure that everyone is on the same page.
+6. **Time management and organization**: Develop a schedule and plan for meetings and study sessions to ensure that everyone is using their time effectively.
+7. **Learning from each other**: Encourage members to learn from each other&#x27;s strengths and weaknesses, and to support each other in their learning.
+
+Biggest pitfalls to avoid:
+
+1. **Dominance by a few**: Avoid having a group where a few members dominate the discussions and decisions, and make sure everyone has an equal opportunity to contribute.
+2. **Lack of accountability**: Make sure that all members are held accountable for their participation and contributions to the group.
+3. **Poor time management**: Avoid scheduling meetings and study sessions too close together, or scheduling them at inconvenient times.
+4. **Disagreements and conflicts**: Establish clear protocols for resolving conflicts and disagreements, and make sure that everyone feels comfortable speaking up and sharing their opinions.
+5. **Lack of structure**: Avoid having a group that is too informal or lacks structure, and make sure that everyone knows what is expected of them.
+6. **Unrealistic expectations**: Avoid setting unrealistic expectations, such as expecting all members to contribute equally or expecting everyone to be experts in a particular subject.
+7. **Lack of feedback**: Make sure that everyone receives constructive feedback and support from their peers, and that the group is willing to adapt and change as needed.
+
+Tips for creating a successful study group:
+
+1. **Start with a clear goal and purpose**: Define what the group is trying to achieve and what each member expects from the group.
+2. **Establish ground rules**: Develop a set of ground rules for the group, such as respect, inclusivity, and open communication.
+3. **Schedule regular meetings**: Schedule regular meetings and study sessions to ensure that everyone is on the same page.
+4. **Encourage active participation**: Encourage all members to participate actively in discussions and share their thoughts and ideas.
+5. **Be flexible and adaptable**: Be willing to adjust the group&#x27;s structure and approach as needed, and be open to new ideas and suggestions.
+6. **Foster a sense of community**: Encourage a sense of community and camaraderie among the group members, and make sure that everyone feels valued and supported.
+7. **Evaluate and adjust**: Regularly evaluate the group&#x27;s progress and adjust the approach as needed to ensure that everyone is meeting their goals.
+
+=== Sampling 6 drafts ===
+  Sample 1/6: A great study group can be a powerful tool for learning and retaining informatio...
+  Sample 2/6: A great study group can be a powerful tool for learning and achieving academic s...
+  Sample 3/6: A great study group can be a powerful tool for achieving academic success, but i...
+  Sample 4/6: A great study group can be a game-changer for students, providing a collaborativ...
+  Sample 5/6: A great study group is a collaborative and supportive environment that fosters a...
+  Sample 6/6: A great study group can be a powerful tool for learning and academic success. He...
+
+=== Clustering ===
+Loading weights: 100%|█████████████████████████████████████████████████████████████| 103/103 [00:00&lt;00:00, 5894.82it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Clustering: 6 drafts -&gt; 1 clusters (threshold=0.3)
+  Cluster 0 (support=6): A great study group can be a powerful tool for learning and achieving academic s...
+
+=== Synthesizing ===
+Draft 1 -&gt; cluster 0: A great study group can be a powerful tool for learning and retaining informatio...
+Draft 2 -&gt; cluster 0: A great study group can be a powerful tool for learning and achieving academic s...
+Draft 3 -&gt; cluster 0: A great study group can be a powerful tool for achieving academic success, but i...
+Draft 4 -&gt; cluster 0: A great study group can be a game-changer for students, providing a collaborativ...
+Draft 5 -&gt; cluster 0: A great study group is a collaborative and supportive environment that fosters a...
+Draft 6 -&gt; cluster 0: A great study group can be a powerful tool for learning and academic success. He...
+
+=== SYNTHESIZED ANSWER (7 model calls) ===
+A great study group can be a powerful tool for learning and achieving academic success, but it requires a well-structured and collaborative approach. Key factors that make a great study group include clear goals and expectations, active participation, respect and inclusivity, diverse perspectives, regular meetings and accountability, effective communication, and flexibility and adaptability. To avoid common pitfalls, it&#x27;s essential to establish clear ground rules and expectations, set realistic goals and deadlines, regularly evaluate progress and make adjustments, encourage diverse perspectives and ideas, foster a culture of respect, inclusivity, and empathy, create a positive and supportive atmosphere, and be flexible and adaptable.
+
+Note: There is a close disagreement among the samples regarding the importance of establishing clear ground rules and expectations, with some samples suggesting that this is a crucial aspect of a successful study group, while others emphasize the need for flexibility and adaptability.</code></pre><h3 id="42d85362-4b10-8024-a010-ff5750882578" class="" dir="auto">6. Change one setting</h3><p id="42d85362-4b10-806d-a066-e86927300eec" class="" dir="auto">Changed <code>num_samples</code> from 6 to 3.</p><p id="42d85362-4b10-8017-a6c5-ce88cc8302a1" class="" dir="auto">Output:</p><pre id="42d85362-4b10-80f3-a6ac-cc1edc040a40" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Loading weights:   0%|                                                                         | 0/103 [00:00&lt;?, ?it/s]  Sample 1/1: A great study group can be a powerful tool for learning and retaining informatio...
+=== SINGLE CALL (1 model call) ===
+A great study group can be a powerful tool for learning and retaining information, while a poorly managed group can lead to frustration and decreased productivity. Here are some key factors that make a great study group and the biggest pitfalls to avoid:
+
+Key factors of a great study group:
+
+1. **Clear goals and expectations**: Establish a clear understanding of what the group is trying to achieve and what each member expects from the group.
+2. **Diverse perspectives and skills**: A diverse group of students with different learning styles, strengths, and weaknesses can help to ensure that everyone has something valuable to contribute.
+3. **Active participation**: Encourage all members to participate actively in discussions, share their thoughts and ideas, and take ownership of their learning.
+4. **Respect and inclusivity**: Foster an environment of respect and inclusivity, where everyone feels valued and supported.
+5. **Effective communication**: Establish open and clear communication channels, such as regular meetings and updates, to ensure that everyone is on the same page.
+6. **Time management and organization**: Develop a schedule and plan for meetings and study sessions to ensure that everyone is using their time effectively.
+7. **Learning from each other**: Encourage members to learn from each other&#x27;s strengths and weaknesses, and to support each other in their learning.
+
+Biggest pitfalls to avoid:
+
+1. **Dominance by a few**: Avoid having a group where a few members dominate the discussions and decisions, and make sure everyone has an equal opportunity to contribute.
+2. **Lack of accountability**: Make sure that all members are held accountable for their participation and contributions to the group.
+3. **Poor time management**: Avoid scheduling meetings and study sessions too close together, or scheduling them at inconvenient times.
+4. **Disagreements and conflicts**: Establish clear protocols for resolving conflicts and disagreements, and make sure that everyone feels comfortable speaking up and sharing their opinions.
+5. **Lack of structure**: Avoid having a group that is too informal or lacks structure, and make sure that everyone knows what is expected of them.
+6. **Unrealistic expectations**: Avoid setting unrealistic expectations, such as expecting all members to contribute equally or expecting everyone to be experts in a particular subject.
+7. **Lack of feedback**: Make sure that everyone receives constructive feedback and support from their peers, and that the group is willing to adapt and change as needed.
+
+Tips for creating a successful study group:
+
+1. **Start with a clear goal and purpose**: Define what the group is trying to achieve and what each member expects from the group.
+2. **Establish ground rules**: Develop a set of ground rules for the group, such as respect, inclusivity, and open communication.
+3. **Schedule regular meetings**: Schedule regular meetings and study sessions to ensure that everyone is on the same page.
+4. **Encourage active participation**: Encourage all members to participate actively in discussions and share their thoughts and ideas.
+5. **Be flexible and adaptable**: Be willing to adjust the group&#x27;s structure and approach as needed, and be open to new ideas and suggestions.
+6. **Foster a sense of community**: Encourage a sense of community and camaraderie among the group members, and make sure that everyone feels valued and supported.
+7. **Evaluate and adjust**: Regularly evaluate the group&#x27;s progress and adjust the approach as needed to ensure that everyone is meeting their goals.
+
+=== Sampling 3 drafts ===
+  Sample 1/3: A great study group can be a powerful tool for learning and retaining informatio...
+  Sample 2/3: A great study group can be a powerful tool for learning and achieving academic s...
+  Sample 3/3: A great study group can be a powerful tool for achieving academic success, but i...
+
+=== Clustering ===
+Loading weights: 100%|█████████████████████████████████████████████████████████████| 103/103 [00:00&lt;00:00, 7084.39it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Clustering: 3 drafts -&gt; 1 clusters (threshold=0.3)
+  Cluster 0 (support=3): A great study group can be a powerful tool for learning and achieving academic s...
+
+=== Synthesizing ===
+Draft 1 -&gt; cluster 0: A great study group can be a powerful tool for learning and retaining informatio...
+Draft 2 -&gt; cluster 0: A great study group can be a powerful tool for learning and achieving academic s...
+Draft 3 -&gt; cluster 0: A great study group can be a powerful tool for achieving academic success, but i...
+
+=== SYNTHESIZED ANSWER (4 model calls) ===
+A great study group can be a powerful tool for learning and achieving academic success, but it requires a well-structured and collaborative approach. Key factors that make a great study group include clear goals and expectations, active participation, respect and inclusivity, diverse perspectives, regular meetings and accountability, effective communication, and flexibility and adaptability. To avoid common pitfalls, it&#x27;s essential to establish clear ground rules and expectations, set realistic goals and deadlines, regularly evaluate progress and make adjustments, encourage diverse perspectives and ideas, foster a culture of respect, inclusivity, and empathy, create a positive and supportive atmosphere, and be flexible and adaptable.
+
+Note: There is a close disagreement among the samples regarding the importance of establishing clear ground rules and expectations, with some samples suggesting that this is a crucial aspect of a successful study group, while others emphasize the need for flexibility and adaptability.</code></pre><h2 id="42b85362-4b10-803a-936a-f620f0e12300" class="" dir="auto"><strong>Try It</strong></h2><p id="42b85362-4b10-80b8-980d-e67241220783" class="" dir="auto">Pick one open-ended question of your own, one with several reasonable answers: how to structure a project timeline, what to include in a lab safety briefing, which features a club website needs, or a design question your team is weighing.</p><h3 id="42d85362-4b10-80a3-b7dc-e2ebb26143f4" class="" dir="auto">1. Set QUESTION</h3><p id="42d85362-4b10-8099-9f6e-cb886d56e80c" class="" dir="auto">Set <code>QUESTION</code> in <code>run_c.py</code> to:</p><pre id="42d85362-4b10-8001-ae93-e63f7e1f8f84" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">QUESTION = &quot;What factors should a college club consider when deciding whether to host events in person, online, or in a hybrid format, and how should it balance accessibility, engagement, cost, and participation?&quot;</code></pre><h3 id="42d85362-4b10-8097-8d07-dd0436def2fa" class="" dir="auto">2. Run It</h3><p id="42d85362-4b10-808d-9111-e3dad17f2091" class="" dir="auto">Ran:</p><pre id="42d85362-4b10-80eb-94fc-e9f7cce3de08" class="code code-wrap" data-notion-code-syntax="python"><code class="language-python" style="white-space:pre-wrap;word-break:break-all">python3 run_c.py | tee practice_c.txt</code></pre><p id="42d85362-4b10-806e-ac09-ed6f4ea94d3b" class="" dir="auto">Output:</p><pre id="42d85362-4b10-80f5-8f92-fa53cf0a1978" class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Loading weights:   0%|                                                                         | 0/103 [00:00&lt;?, ?it/s]  Sample 1/1: When deciding whether to host events in person, online, or in a hybrid format, a...
+=== SINGLE CALL (1 model call) ===
+When deciding whether to host events in person, online, or in a hybrid format, a college club should consider the following factors:
+
+**In-Person Events:**
+
+1. Accessibility: In-person events may be more accessible for members who live on campus or have limited internet access.
+2. Engagement: In-person events can foster a sense of community and face-to-face interaction, which can lead to deeper engagement and connection among members.
+3. Cost: In-person events may be more cost-effective than online events, as clubs don&#x27;t need to invest in equipment or software.
+4. Participation: In-person events can encourage more participation from members, as they can interact with each other in person.
+
+**Online Events:**
+
+1. Accessibility: Online events can be more accessible for members with mobility or location issues, as they can participate from anywhere.
+2. Engagement: Online events can be more engaging for members who prefer to participate remotely, such as those with caregiving responsibilities or conflicting schedules.
+3. Cost: Online events can be more cost-effective than in-person events, as clubs can reduce costs associated with venue rental and catering.
+4. Participation: Online events can encourage participation from members who may not be able to attend in-person events due to scheduling conflicts or location issues.
+
+**Hybrid Events:**
+
+1. Accessibility: Hybrid events can offer the best of both worlds, combining the accessibility of online events with the engagement of in-person events.
+2. Engagement: Hybrid events can foster a sense of community while still allowing members to participate remotely.
+3. Cost: Hybrid events can be more cost-effective than in-person events, as clubs can use online platforms to reduce costs associated with venue rental and catering.
+4. Participation: Hybrid events can encourage participation from members who may not be able to attend in-person events, while still allowing them to interact with each other in person.
+
+**Balancing Accessibility, Engagement, Cost, and Participation:**
+
+1. Consider the needs and preferences of your members: If your club has a diverse membership with varying needs and preferences, consider hosting events that cater to different formats.
+2. Be flexible: Be open to trying different formats and adjusting your approach based on member feedback and participation.
+3. Communicate clearly: Ensure that members are aware of the format and any necessary instructions or equipment requirements.
+4. Monitor and adjust: Continuously monitor member engagement and participation, and adjust your approach as needed.
+5. Prioritize inclusivity: Ensure that all events are inclusive and accessible to all members, regardless of format.
+6. Consider technology: Use technology to enhance the event experience, such as virtual networking opportunities or live streaming.
+7. Set realistic goals: Set realistic goals for each event, such as increasing participation or engagement, and adjust your approach accordingly.
+
+By considering these factors and balancing accessibility, engagement, cost, and participation, college clubs can create events that cater to their members&#x27; needs and preferences, while also promoting a sense of community and inclusivity.
+
+=== Sampling 6 drafts ===
+  Sample 1/6: When deciding whether to host events in person, online, or in a hybrid format, a...
+  Sample 2/6: When deciding whether to host events in person, online, or in a hybrid format, a...
+  Sample 3/6: When deciding whether to host events in person, online, or in a hybrid format, a...
+  Sample 4/6: When deciding whether to host events in person, online, or in a hybrid format, a...
+  Sample 5/6: When deciding whether to host events in person, online, or in a hybrid format, a...
+  Sample 6/6: When deciding whether to host events in person, online, or in a hybrid format, a...
+
+=== Clustering ===
+Loading weights: 100%|█████████████████████████████████████████████████████████████| 103/103 [00:00&lt;00:00, 5859.64it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Clustering: 6 drafts -&gt; 1 clusters (threshold=0.3)
+  Cluster 0 (support=6): When deciding whether to host events in person, online, or in a hybrid format, a...
+
+=== Synthesizing ===
+Draft 1 -&gt; cluster 0: When deciding whether to host events in person, online, or in a hybrid format, a...
+Draft 2 -&gt; cluster 0: When deciding whether to host events in person, online, or in a hybrid format, a...
+Draft 3 -&gt; cluster 0: When deciding whether to host events in person, online, or in a hybrid format, a...
+Draft 4 -&gt; cluster 0: When deciding whether to host events in person, online, or in a hybrid format, a...
+Draft 5 -&gt; cluster 0: When deciding whether to host events in person, online, or in a hybrid format, a...
+Draft 6 -&gt; cluster 0: When deciding whether to host events in person, online, or in a hybrid format, a...
+
+=== SYNTHESIZED ANSWER (7 model calls) ===
+When deciding whether to host events in person, online, or in a hybrid format, a college club should consider the following factors: cost, accessibility, engagement, and space and resources for in-person events; cost, accessibility, and technical requirements for online events; and cost, accessibility, engagement, and logistics for hybrid events. To balance these factors, college clubs can consider conducting member surveys, offering multiple event formats, investing in technology, planning carefully, promoting events, monitoring participation, and collaborating with student resources. By doing so, clubs can create events that are accessible, engaging, cost-effective, and inclusive for all members.
+
+Note: There is a close disagreement between the majority (Cluster 0) and the minority (no minority cluster provided) on the best approach to balancing accessibility, engagement, cost, and participation, with the majority suggesting a more flexible and inclusive approach, while the minority&#x27;s stance is not explicitly stated.</code></pre><h3 id="42d85362-4b10-8061-a2eb-ff9dad3b68e9" class="" dir="auto">3. Evaluate</h3><p id="42d85362-4b10-80ae-a46b-c22ed5a41f8c" class="" dir="auto">Read the single answer and the synthesis side by side, and write one sentence in your readme: did consensus help, and what did it cost in model calls?</p><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42d85362-4b10-80f7-bd42-f36845b037fc" dir="ltr"><div style="width:100%"><p id="42d85362-4b10-80fc-8f52-db4306556e09" class="" dir="auto">Consensus helped the smaller model develop a better response than if it had just generated a single response and ran with that. It did cost more calls though.</p></div></aside><h1 id="42b85362-4b10-8072-9687-ebf29355d3d7" class="" dir="auto"><strong>Learning Log</strong></h1><p id="42b85362-4b10-8000-899c-dad9ef4206c7" class="" dir="auto">Keep a learning log for this lab in your readme. You may answer each prompt in prose, in bullet points, or with an annotated diagram, whichever best shows your thinking. (Prompt 4 adapts the AI-Assisted Learning Template by Marc Watkins.)</p><ol type="1" id="42b85362-4b10-80fa-ac21-c6a1e9e08695" class="numbered-list" start="1" dir="auto"><li><strong>What I ran.</strong> One paragraph a friend outside of computer science could follow.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80af-9b58-c877fe495d80" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-80a9-b34f-c1a16a2b10c1" class="" dir="auto">I used a local AI model multiple times on the same prompt. Then, I used the variance in its multiple responses to construct a better response than all of them alone.</p></div></aside></li></ol><ol type="1" id="42b85362-4b10-8076-9788-f7b712cb0636" class="numbered-list" start="2" dir="auto"><li><strong>What surprised me.</strong><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-8070-a156-daf73e38d4d4" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-80e6-a3dd-c5e7ff7d0e4d" class="" dir="auto">I was surprised by how slow it could be! I maxed out my laptop’s RAM while doing this assignment, and it made the model run especially slow.</p></div></aside></li></ol><ol type="1" id="42b85362-4b10-80ad-bb03-d4d60c3433e1" class="numbered-list" start="3" dir="auto"><li><strong>What I checked and how.</strong> Point to a transcript, not a feeling.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80be-843c-e8f83993968d" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-803a-933c-cf613d356f9d" class="" dir="auto">I checked the actual run transcripts rather than judging the patterns by how promising they sounded. In Part A, I looked at the generator and critic output across the refinement rounds, including the critic&#x27;s verdict and the issues passed back to the generator. In Part B, I checked the agents&#x27; first and revised answers, the recovered response from Agent 0, and whether that response was included in the debate and final comparison. In Part C, I compared the single-call answer with the consensus output in <code>practice_c.txt</code>: the six samples formed one cluster, and the synthesis used 7 model calls compared with 1 for the baseline. Those outputs let me see both what changed and what the extra calls actually cost.</p></div></aside></li></ol><ol type="1" id="42b85362-4b10-8025-8911-f86efeeb9417" class="numbered-list" start="4" dir="auto"><li><strong>How I used AI during this lab</strong>, and what I learned from that use.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80ac-a2b7-f373eaaa1739" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8038-801b-c393aaba339d" class="" dir="auto">I used AI to fix some of the issues I ran into during the assignment. I found it largely useless for making decisions though. It would do testing and recommend changes, but it didn’t know when to pull the trigger on a fix. I had to take over and make a decision so I could actually move on.</p></div></aside></li></ol><ol type="1" id="42b85362-4b10-8037-a3aa-e778caec9691" class="numbered-list" start="5" dir="auto"><li><strong>What I’d tell the next student</strong> before they start.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80af-8b61-d492d7fb2aba" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-802b-9c3b-e2b234e10faf" class="" dir="auto">I’d tell the next student to just read everything! Understand what’s going on! This is cool stuff!</p></div></aside></li></ol><ol type="1" id="42b85362-4b10-806e-8795-ebac4b09f2ac" class="numbered-list" start="6" dir="auto"><li><strong>Which of the three patterns, if any, I would put in my final project</strong>, and for which step.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80dd-af55-f1ae95718c2a" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-808a-a42e-e45d8ccbd7e0" class="" dir="auto">The debate pattern seemed most useful for the final project, for evaluating the accuracy of the vendor’s output against the specifications. I did my Try It on this exact topic.</p></div></aside></li></ol><h1 id="42b85362-4b10-80f9-b3ed-f567b88b220d" class="" dir="auto"><strong>Submission</strong></h1><ul id="42b85362-4b10-805d-a946-c6000066d019" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Describe what you did, how you did it, what challenges you encountered, and how you solved them.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-803f-8c1e-dfd3d91d8cc1" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8049-b862-d76e8acdf32c" class="" dir="auto">I completed the Code path for all three multi-agent patterns using my local Ollama model and Python scripts. For Part A, I built a generator–critic loop that checks a draft against a rubric and sends the critic&#x27;s issues back for revision. For Part B, I ran three agents independently, had them review one another&#x27;s answers, and compared the revised answers using majority voting and a judge. For Part C, I sampled multiple answers from one model, grouped them by semantic similarity, and used a synthesizer to produce a consensus answer. I then ran each pattern on a question of my own and compared its result with a single model call.</p><p id="42d85362-4b10-816a-bbbc-c0ae5a671c46" class="" dir="auto">The biggest challenges were in Parts A and B. I ran into problems with the critic&#x27;s JSON output and with reliably extracting agent responses, especially making sure Agent 0&#x27;s recovered response was actually included in the debate rather than merely printed. I inspected the raw outputs and run transcripts, adjusted the extraction and parsing logic, and reran the scripts to check that the responses flowed into the later stages. The work also ran slowly and put heavy pressure on my laptop&#x27;s memory. Working through the code and checking each stage helped me understand the patterns instead of treating them as black boxes.</p></div></aside></li></ul><ul id="42b85362-4b10-80df-941f-cd3c15ca41ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Please answer any questions found throughout the narrative of this assignment.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80d0-9f5b-eb929cff73ef" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8042-8024-e03fd158ee65" class="" dir="auto">n/a</p></div></aside></li></ul><ul id="42b85362-4b10-8064-a5b0-c593a2dd4ac0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">If collaboration with a buddy was permitted, did you work with a buddy on this assignment? If so, who? If not, do you certify that this submission represents your own original work?<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80c1-a7f3-eedca8cb8f3b" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8039-b6b8-c47d8891f7cd" class="" dir="auto">This submission represents my own original work.</p></div></aside></li></ul><ul id="42b85362-4b10-8067-9d9a-d61ffddb8db9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Please identify any and all portions of your submission that were not originally written by you (for example, code originally written by your buddy, or anything taken or adapted from a non-classroom resource). It is always OK to use your textbook and instructor notes; however, you are certifying that any portions not designated as coming from an outside person or source are your own original work.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80ba-bca1-df3da2ae9635" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-803c-bf65-e649759a03c8" class="" dir="auto">TODOs were filled in by OpenCode Big Pickle. Some code was also rewritten by ChatGPT to fix issues.</p></div></aside></li></ul><ul id="42b85362-4b10-80d8-84d1-c8292913adb3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Approximately how many hours it took you to finish this assignment (I will not judge you for this at all...I am simply using it to gauge if the assignments are too easy or hard)?<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-8091-b0a4-fb364bf9f461" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-80aa-970b-f64932937e36" class="" dir="auto">9 hours</p></div></aside></li></ul><ul id="42b85362-4b10-80f0-b3a3-e9a66dd6625d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Your overall impression of the assignment. Did you love it, hate it, or were you neutral? One word answers are fine, but if you have any suggestions for the future let me know.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-808b-bdfe-fcdce763af36" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8037-aff9-f79a6340c476" class="" dir="auto">This one was really frustrating when I was trying to fix the issues in parts A and B, but now that its over, I think I learned a lot and it was fun!</p></div></aside></li></ul><ul id="42b85362-4b10-8060-a081-cf2c9169ffe3" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>Using the grading specifications on this page, discuss briefly the grade you would give yourself and why. Discuss each item in the grading specification.</strong><aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-8045-92c3-df45791fc1cf" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8013-b24f-ea7d6b485ca9" class="" dir="auto">I would place my work in the proficient range overall. For Part A, I completed the rubric-based generator, critic, and refinement loop, and worked through the output-parsing issues so the critic&#x27;s verdict and issues could guide the next round. For Part B, I implemented the independent answers, debate/revision stage, and final comparison; I also investigated the response-extraction problem to make sure a recovered answer was actually considered downstream. For Part C, I completed repeated sampling, semantic clustering, and synthesis, and compared the result against the single-call baseline. I have run all three patterns on my own questions and recorded the outputs and model-call costs. The main weakness is that the runs were slow and the debugging took substantial time, so I would want to review the transcripts once more for any edge cases before calling the implementations fully robust.</p></div></aside></li></ul><ul id="42b85362-4b10-80e3-a4a7-df230456827f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Any other concerns that you have. For instance, if you have a bug that you were unable to solve but you made progress, write that here. The more you articulate the problem the more partial credit you will receive (it is fine to leave this blank).<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80dc-aa68-cab3bc638b60" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8010-b207-d4bb44c07496" class="" dir="auto">Did I solve the bugs correctly? Or was there an obvious problem that I just missed?</p></div></aside></li></ul><ul id="42b85362-4b10-80c0-b86f-ca420711e6f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Please describe any use of outside resources you may have engaged in the completion of this assignment, including the use of generative Artificial Intelligence.<aside class="block-color-default_background callout" data-notion-callout="" data-notion-callout-background="default_background" style="white-space:pre-wrap;display:flex" id="42c85362-4b10-80c9-b560-c2a806119952" dir="ltr"><div style="width:100%"><p id="42c85362-4b10-8010-99fe-e25a06f9d6f1" class="" dir="auto">ChatGPT was used to help identify and wrote code to fix bugs. It also filled in some of the learning log and this submission part (only a couple. I’m sure it’s obvious which were AI and which were handwritten). I reviewed what it wrote and made edits as I saw fit.</p></div></aside></li></ul></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>

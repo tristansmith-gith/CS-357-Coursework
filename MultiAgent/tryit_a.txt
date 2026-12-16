@@ -1,0 +1,57 @@
+=== SINGLE CALL (1 model call) ===
+**Character Name:** Aurora "Rory" Wynter
+
+**Personality:** Aurora is a charismatic and cunning individual who exudes confidence and authority. She is a master manipulator, able to effortlessly weave complex webs of deceit and persuasion to achieve her goals. Her charm and wit make her a compelling leader, capable of inspiring devotion in those around her. However, beneath her polished exterior lies a ruthless pragmatist, willing to do whatever it takes to maintain control.
+
+**Motivations:** Rory's primary motivation is to maintain her grip on the community she has built. She is driven by a desire for power and a need to protect her influence at all costs. She is willing to go to great lengths to eliminate any threats to her authority, whether they be internal or external.
+
+**Strengths:**
+
+* **Master of Misinformation:** Rory is an expert in spreading false or misleading information, using her charisma and persuasive abilities to shape public opinion and control the narrative.
+* **Strategic Thinker:** She is a skilled tactician, always thinking several steps ahead of her opponents and adapting her plans accordingly.
+* **Charismatic Leader:** Rory has a natural ability to inspire loyalty and devotion in those around her, making it difficult for her opponents to find common ground or build a coalition against her.
+
+**Weaknesses:**
+
+* **Emotional Instability:** Rory's ruthless pragmatism and willingness to do whatever it takes to maintain control often lead to emotional instability and mood swings.
+* **Vulnerability to Counter-Information:** If Rory's opponents can successfully counter her misinformation with credible evidence, she can become increasingly paranoid and isolated.
+* **Over-Reliance on Manipulation:** Her reliance on manipulation and deception can lead to burnout and decreased effectiveness, as she exhausts her resources and alienates those around her.
+
+**Major Conflict:** Rory's greatest conflict is the emergence of a rogue journalist, who begins to uncover the truth behind her community's history and the secrets she has kept hidden. The journalist, fueled by a sense of justice and a desire to expose the truth, becomes a formidable opponent, threatening to upend Rory's carefully constructed world and destroy her hold on the community.
+
+This conflict pits Rory's mastery of manipulation against the journalist's determination to uncover the truth, forcing her to confront the limits of her power and the consequences of her actions.
+
+=== Round 1 ===
+[Generator] Draft (first 200 chars): **Character Draft:**
+
+**Name:** Aurora "Rory" Wynter
+
+**Personality:** Aurora is a charismatic and calculating individual with a natural talent for manipulation. She possesses a silver tongue, able to...
+[Critic] Verdict: accept
+
+=== LOOP: accepted after 1 rounds (2 model calls) ===
+**Character Draft:**
+
+**Name:** Aurora "Rory" Wynter
+
+**Personality:** Aurora is a charismatic and calculating individual with a natural talent for manipulation. She possesses a silver tongue, able to seamlessly weave complex narratives and present information in a way that makes her arguments seem irrefutable. Her charisma is matched only by her insatiable curiosity, driving her to uncover and exploit the secrets that others keep hidden.
+
+**Motivations:** Rory's primary motivation is to maintain control over her community, where she has a strong grip on the narrative and information flow. She sees herself as a guardian of truth, but her methods are often morally ambiguous, and her ultimate goal is to keep the status quo intact, even if it means compromising individual freedoms.
+
+**Strengths:**
+
+1. **Information manipulation:** Rory has a natural ability to gather, analyze, and distort information to suit her purposes.
+2. **Emotional intelligence:** She is skilled at reading people's emotions and using them to her advantage.
+3. **Strategic thinking:** Rory is a master strategist, always planning several moves ahead of her opponents.
+
+**Weaknesses:**
+
+1. **Overconfidence:** Rory's reliance on her own abilities can lead to complacency, causing her to underestimate her opponents.
+2. **Vulnerability to rumors and gossip:** Her own network of informants and rumor-mongers can sometimes turn on her, feeding false information that she can't verify.
+3. **Emotional attachment:** Rory's relationships with others are often shallow, as she prioritizes her own goals over personal connections.
+
+**Major Conflict:**
+
+Rory faces a major conflict when a young, investigative journalist begins to sniff out the truth about her community's governance and the secrets she's kept hidden. The journalist, named Maya, is determined to expose Rory's manipulation and challenge her authority. As Maya gets closer to the truth, Rory must navigate the complex web of her own network to silence her before she can reveal the truth.
+
+This conflict puts Rory's control over the narrative at risk, forcing her to confront the consequences of her actions and the true cost of her ambition.

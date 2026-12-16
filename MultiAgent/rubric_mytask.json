@@ -1,0 +1,27 @@
+
+{
+  "task": "fragmented_character_development",
+  "criteria": [
+    {
+      "id": "C1",
+      "name": "Character depth",
+      "descriptor": "The character has a clearly developed personality, motivations, strengths, and weaknesses."
+    },
+    {
+      "id": "C2",
+      "name": "Internal consistency",
+      "descriptor": "The character's personality, motivations, history, and behaviors are logically consistent with one another."
+    },
+    {
+      "id": "C3",
+      "name": "Relationships",
+      "descriptor": "The profile establishes meaningful relationships, interpersonal dynamics, or potential conflicts with other characters."
+    },
+    {
+      "id": "C4",
+      "name": "Narrative potential",
+      "descriptor": "The character has interesting conflicts, goals, or unresolved questions that could support future storytelling."
+    }
+  ],
+  "accept_threshold": "All four criteria must be met for a verdict of 'accept'."
+}
